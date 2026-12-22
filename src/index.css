@@ -1,0 +1,89 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/hanken-grotesk';
+
+:root {
+  color-scheme: light;
+  --page: #f4f5f9;
+  --card: #ffffff;
+  --ink: #181a26;
+  --muted: #5d6173;
+  --line: #e2e4ec;
+  --axis: #bfc3d1;
+  --own: #4a55c8;
+  --owe: #f47230;
+  --accent-soft: #e9ebfb;
+  --accent-ink: #3a44ad;
+  --good: #0aac23;
+  --warning: #fbb315;
+  --critical: #dc3c3d;
+  --action: #4a55c8;
+  --action-hover: #3a44ad;
+  --danger: #c22f30;
+  --danger-ink: #b32829;
+  --blend-from: #3540a8;
+  --blend-to: #6b48c0;
+  --blend-warm: #d9654f;
+}
+
+/* index.html sets data-theme before first paint. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #101117;
+  --card: #1a1b22;
+  --ink: #eeeff5;
+  --muted: #a0a4b5;
+  --line: #2d2f3a;
+  --axis: #474a59;
+  --own: #7f8bf0;
+  --owe: #e76624;
+  --accent-soft: #272b4d;
+  --accent-ink: #b9c0ff;
+  --action: #5560d6;
+  --action-hover: #6570e0;
+  --danger-ink: #ff9d9d;
+  --blend-from: #2b3387;
+  --blend-to: #553a9c;
+  --blend-warm: #b04f45;
+}
+
+@theme inline {
+  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-axis: var(--axis);
+  --color-own: var(--own);
+  --color-owe: var(--owe);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+  --color-good: var(--good);
+  --color-warning: var(--warning);
+  --color-critical: var(--critical);
+}
+
+@layer base {
+  body { @apply bg-page font-sans text-ink antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--own); outline-offset: 2px; }
+  summary::-webkit-details-marker { display: none; }
+}
+
+/* The app's one colour blend: strong on net worth, faint on retirement. */
+@utility blend {
+  background:
+    radial-gradient(90% 130% at 105% 110%, var(--blend-warm), transparent 60%),
+    linear-gradient(115deg, var(--blend-from), var(--blend-to));
+}
+
+@utility blend-soft {
+  background:
+    radial-gradient(80% 60% at 100% 0%, color-mix(in oklab, var(--owe) 13%, transparent), transparent),
+    radial-gradient(90% 70% at 0% 0%, color-mix(in oklab, var(--own) 14%, transparent), transparent),
+    var(--card);
+}

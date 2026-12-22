@@ -1,0 +1,58 @@
+import { z } from 'zod'
+import type { Profile } from '../../domain/types'
+import { parseAmount, parseRate, rateText } from '../../forms/parse'
+
+const whole = (text: string, min: number, max: number) => {
+  const value = /^\s*\d{1,4}\s*$/.test(text) ? Number(text) : NaN
+  return value >= min && value <= max ? value : null
+}
+
+export const profileSchema = z
+  .object({
+    name: z.string().trim(), birthYear: z.string(), grossSalary: z.string(), netSalary: z.string(),
+    employeeEpfRate: z.string(), employerEpfRate: z.string(), monthlyExpenses: z.string(),
+    retirementAge: z.string(), inflationRate: z.string(), passiveIncomeRate: z.string(),
+  })
+  .transform((form, ctx): Omit<Profile, 'id'> => {
+    const read = (path: keyof typeof form, value: number | null, message: string) => {
+      if (value === null) ctx.addIssue({ code: 'custom', path: [path], message })
+      return value ?? 0
+    }
+    if (!form.name) ctx.addIssue({ code: 'custom', path: ['name'], message: 'Enter a name.' })
+    const thisYear = new Date().getFullYear()
+    const amount = 'Enter an amount, or 0 if none.'
+    const rate = 'Enter a rate from 0 to 99.'
+    return {
+      name: form.name,
+      birthYear: read('birthYear', whole(form.birthYear, thisYear - 100, thisYear - 10), 'Enter a year, such as 1996.'),
+      grossSalary: read('grossSalary', parseAmount(form.grossSalary), amount),
+      netSalary: read('netSalary', parseAmount(form.netSalary), amount),
+      employeeEpfRate: read('employeeEpfRate', parseRate(form.employeeEpfRate), rate),
+      employerEpfRate: read('employerEpfRate', parseRate(form.employerEpfRate), rate),
+      monthlyExpenses: read('monthlyExpenses', parseAmount(form.monthlyExpenses) || null, 'Enter your usual monthly living costs.'),
+      retirementAge: read('retirementAge', whole(form.retirementAge, 18, 100), 'Enter an age from 18 to 100.'),
+      inflationRate: read('inflationRate', parseRate(form.inflationRate), rate),
+      passiveIncomeRate: read('passiveIncomeRate', parseRate(form.passiveIncomeRate), rate),
+    }
+  })
+
+export type ProfileForm = z.input<typeof profileSchema>
+
+/** Rates and retirement age start from the original spreadsheet's values. */
+export const emptyProfile: ProfileForm = {
+  name: '', birthYear: '', grossSalary: '', netSalary: '', employeeEpfRate: '11', employerEpfRate: '13',
+  monthlyExpenses: '', retirementAge: '55', inflationRate: '2.5', passiveIncomeRate: '4.5',
+}
+
+export const toProfileForm = (p: Profile): ProfileForm => ({
+  name: p.name,
+  birthYear: String(p.birthYear),
+  grossSalary: String(p.grossSalary),
+  netSalary: String(p.netSalary),
+  employeeEpfRate: rateText(p.employeeEpfRate),
+  employerEpfRate: rateText(p.employerEpfRate),
+  monthlyExpenses: String(p.monthlyExpenses),
+  retirementAge: String(p.retirementAge),
+  inflationRate: rateText(p.inflationRate),
+  passiveIncomeRate: rateText(p.passiveIncomeRate),
+})

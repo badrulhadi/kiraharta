@@ -1,0 +1,83 @@
+import { Landmark, LayoutDashboard, Sunrise, UserRound, WalletCards } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { useRecords } from './data/db'
+import { AssetsScreen } from './features/assets/AssetsScreen'
+import { LoansScreen } from './features/loans/LoansScreen'
+import { type ProfileDraft, ProfileScreen } from './features/profile/ProfileScreen'
+import { RetirementScreen } from './features/retirement/RetirementScreen'
+import { ThemeSwitch } from './ThemeSwitch'
+import { Dashboard } from './features/dashboard/Dashboard'
+
+const screens = [
+  { id: 'Dashboard', icon: LayoutDashboard },
+  { id: 'Assets', icon: WalletCards },
+  { id: 'Loans', icon: Landmark },
+  { id: 'Retirement', icon: Sunrise },
+  { id: 'Profile', icon: UserRound },
+] as const
+
+type Screen = (typeof screens)[number]['id']
+
+export function App() {
+  const [screen, setScreen] = useState<Screen>('Dashboard')
+  const records = useRecords()
+  const profileDraft: ProfileDraft = useRef(null)
+
+  const go = (next: Screen, section?: string) => {
+    setScreen(next)
+    // Waits for the new screen to render.
+    requestAnimationFrame(() => {
+      const target = section && document.getElementById(section)
+      if (target) target.scrollIntoView({ block: 'center' })
+      else scrollTo(0, 0)
+    })
+  }
+  return (
+    <div className="min-h-dvh lg:grid lg:grid-cols-[13.5rem_1fr]">
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] lg:sticky lg:top-0 lg:h-dvh lg:border-t-0 lg:border-r lg:p-4"
+      >
+        <p className="hidden px-3 pt-2 pb-7 text-xl font-bold tracking-tight lg:block">Kira Harta</p>
+        <ul className="grid grid-cols-5 lg:block lg:space-y-1">
+          {screens.map(({ id, icon: Icon }) => (
+            <li key={id}>
+              <button
+                type="button"
+                onClick={() => go(id)}
+                aria-current={screen === id ? 'page' : undefined}
+                className="flex w-full cursor-pointer flex-col items-center gap-1 py-2.5 text-xs font-medium text-muted hover:text-ink aria-[current=page]:text-accent-ink lg:flex-row lg:gap-3 lg:rounded-lg lg:px-3 lg:text-[0.9375rem] lg:aria-[current=page]:bg-accent-soft"
+              >
+                <Icon aria-hidden size={20} strokeWidth={1.9} />
+                {id}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <main className="mx-auto w-full max-w-6xl min-w-0 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:py-9">
+        <header className="mb-5 flex items-center justify-between gap-4">
+          <div>
+            {/* The sidebar shows the name on large screens. */}
+            <p className="font-bold tracking-tight text-accent-ink lg:hidden">Kira Harta</p>
+            <h1 className="text-2xl font-bold tracking-tight">{screen}</h1>
+          </div>
+          <ThemeSwitch />
+        </header>
+        {records === null ? (
+          <p role="alert">Your browser is blocking storage for this site, so nothing can be loaded or saved. Private browsing is a common cause.</p>
+        ) : records === undefined ? null : screen === 'Dashboard' ? (
+          <Dashboard records={records} onGo={go} />
+        ) : screen === 'Assets' ? (
+          <AssetsScreen assets={records.assets} profile={records.profile} />
+        ) : screen === 'Loans' ? (
+          <LoansScreen loans={records.loans} />
+        ) : screen === 'Profile' ? (
+          <ProfileScreen records={records} draft={profileDraft} />
+        ) : (
+          <RetirementScreen records={records} onGo={go} />
+        )}
+      </main>
+    </div>
+  )
+}

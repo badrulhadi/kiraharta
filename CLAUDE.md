@@ -1,0 +1,71 @@
+# Kira Harta
+
+Guidance for working with code in this repository.
+
+Kira Harta is a personal wealth calculator for Malaysia: net worth, assets, loans, financial health and projected retirement. It is a responsive React web app with no backend. All data stays in the browser. Its calculations started from a couple's Excel dashboard.
+
+## Commands
+
+```bash
+npm run dev                                    # dev server
+npm run build                                  # type check, then production build into dist/
+npm test                                       # all tests, once
+npx vitest run src/domain/finance.test.ts      # one file
+npx vitest run -t "matches the spreadsheet"    # tests whose name matches
+npx tsc --noEmit                               # type check only
+```
+
+There is no linter. Tests cover calculations, form parsing and backup files in Node. There are no component tests, so check UI changes in a browser at phone and desktop widths, in light and dark mode.
+
+If the page goes blank after dependencies change, restart the dev server. Vite's dependency cache is stale.
+
+## Deployment
+
+Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds and publishes `dist/` to GitHub Pages. `base: './'` in `vite.config.ts` keeps asset paths relative because Pages serves the app from a subfolder. Don't use paths starting with `/` for assets.
+
+## Architecture
+
+Dependencies point one way: `features` → `forms` / `data` → `domain`.
+
+- **`src/domain`**: pure calculations with no React or storage. Functions take the date as an argument, never reading the clock, so tests are repeatable.
+- **`src/data/db.ts`**: the only module that knows storage is Dexie (IndexedDB), so it can be replaced for a mobile app. Screens read through `useRecords()`, which returns `undefined` while loading and `null` when the browser blocks storage. `App.tsx` handles both and passes `records` down.
+- **`src/features/*`**: one folder per screen. There is no router: `App.tsx` holds the current screen, and `go(screen, section?)` switches and scrolls.
+
+### Data rules
+
+- Every record has a `profileId`, always `PROFILE_ID` (`'me'`) for now. Keep it on new record types so more profiles can be added later.
+- `records.profile` is `null` until the user saves one. Net worth must still work then. Health scores and retirement need a profile.
+- Rates are stored as fractions (`0.055`), but forms hold percentages as text (`'5.5'`).
+- `Asset.monthlyContribution` is an amount or `'epf'`, which derives it from gross salary and the profile's EPF rates. Only EPF may use salary (`isEpf` in `assetForm.ts`).
+- Loan balances are calculated from the loan terms and never stored. They assume every instalment was paid on time.
+- `Profile.monthlyExpenses` leaves out loan instalments, which come from the loans.
+- When a record's shape changes, update three places together: `domain/types.ts`, the strict schema in `data/backup.ts` (raising `VERSION` and still reading older files), and the Dexie version in `db.ts` if existing data or indexes need it.
+
+### Calculations
+
+- `finance.ts` holds balances and the retirement projection. `health.ts` turns a `Summary` into six metrics on one scale: Weak, Fair, Strong, Excellent. A metric without meaning, such as a ratio with no income, has a `null` value or level instead of a misleading score.
+- `whatIf.ts` treats extra savings as one more investment and calls `projectRetirement`, so the Retirement screen and dashboard can't disagree. What-if changes are never saved.
+- `data/sample.ts` holds the spreadsheet's first profile, for tests only. The "matches the spreadsheet" tests protect parity with it.
+- Two differences from the spreadsheet are deliberate: the emergency runway counts loan instalments, and liquid assets above 65% of net worth score Fair.
+
+### Forms
+
+Each form has a `*Form.ts` file with a zod schema that transforms text fields into a domain record, plus defaults and presets. Problems are reported inside the transform so that all of them show at once. `forms/parse.ts` parses amounts, rates and dates.
+
+`FormDialog` calls `onClose` directly instead of listening for the dialog's `close` event, which can arrive late and swallow the next click.
+
+Unsaved profile edits live in a ref in `App.tsx`, so switching screens keeps them. Anything that replaces all records must also clear that draft (`onReplaced` in `ProfileScreen.tsx`).
+
+### Styling
+
+Tailwind CSS 4 is configured in `src/index.css`; there is no config file. Use the colour tokens there (`bg-card`, `text-muted`, `bg-own`, `bg-owe`), which have separate light and dark values, and not `dark:` variants. Shared card and button classes are in `src/ui.ts`. Money and percentages go through `src/format.ts`.
+
+The theme is `data-theme` on `<html>`, set by an inline script in `index.html` before first paint. `ThemeSwitch.tsx` reads the same `theme` key in localStorage, so change them together.
+
+The `lg` breakpoint switches between bottom tabs and the sidebar. On phones the fixed tabs cover the bottom of the page, so anything scrolled into view needs a bottom scroll margin such as `scroll-mb-28`.
+
+## Product decisions
+
+- Leave out cash flow tracking, net worth history and growth charts. The user removed them.
+- The dashboard is for financial health, net worth, assets, liabilities and projected retirement.
+- Keep the colour blend subtle: strong only on net worth, faint elsewhere.

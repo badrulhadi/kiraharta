@@ -1,0 +1,72 @@
+import { ageOn, futureValue, projectRetirement, type Retirement } from './finance'
+import type { Asset, Loan, Profile } from './types'
+
+export interface Scenario {
+  retirementAge: number
+  /** Saved each month on top of current contributions. */
+  extraMonthly: number
+  extraReturn: number
+  /** In today's ringgit. */
+  monthlyExpenses: number
+}
+
+const EXTRA_ID = 'extra-savings'
+const LATEST_AGE = 75
+const DEFAULT_RETURN = 0.04
+/** Suggested amounts are rounded to this many ringgit. */
+export const STEP = 10
+
+/** The saved plan. Extra savings are assumed to earn what current investments earn on average. */
+export function savedPlan(profile: Profile, assets: Asset[], on: Date): Scenario {
+  const investments = assets.filter((a) => a.investment)
+  const total = investments.reduce((sum, a) => sum + a.balance, 0)
+  const average = total > 0 ? investments.reduce((sum, a) => sum + a.balance * a.annualReturn, 0) / total : DEFAULT_RETURN
+  return {
+    retirementAge: Math.max(ageOn(profile, on), profile.retirementAge),
+    extraMonthly: 0,
+    extraReturn: Math.round(average * 1000) / 1000,
+    monthlyExpenses: profile.monthlyExpenses,
+  }
+}
+
+export const latestAge = (plan: Scenario) => Math.max(LATEST_AGE, plan.retirementAge)
+
+export function projectScenario(scenario: Scenario, profile: Profile, assets: Asset[], loans: Loan[], on: Date): Retirement {
+  const { retirementAge, monthlyExpenses, extraMonthly, extraReturn } = scenario
+  const extra: Asset = {
+    id: EXTRA_ID, profileId: profile.id, name: 'Extra savings', balance: 0, liquid: false,
+    investment: true, annualReturn: extraReturn, monthlyContribution: extraMonthly,
+  }
+  return projectRetirement({ ...profile, retirementAge, monthlyExpenses }, extraMonthly > 0 ? [...assets, extra] : assets, loans, on)
+}
+
+export interface Solutions {
+  /** Youngest age at which passive income covers living costs. */
+  age: number | null
+  /** Extra monthly savings that close the gap. Zero when there is no gap. */
+  extraMonthly: number | null
+  /** Highest living costs, in today's ringgit, that passive income covers. */
+  monthlyExpenses: number | null
+}
+
+/** Each answer changes one thing and leaves the rest of the plan alone. Null means it can't be done that way. */
+export function solve(plan: Scenario, profile: Profile, assets: Asset[], loans: Loan[], on: Date): Solutions {
+  const outlook = (change: Partial<Scenario>) => projectScenario({ ...plan, ...change }, profile, assets, loans, on)
+  const current = outlook({})
+
+  let age: number | null = null
+  for (let tried = ageOn(profile, on); tried <= latestAge(plan) && age === null; tried++) {
+    if (outlook({ retirementAge: tried }).gap <= 0) age = tried
+  }
+
+  let extraMonthly: number | null = 0
+  if (current.gap > 0) {
+    const needed = (current.expenses * 12) / profile.passiveIncomeRate - current.netWorth
+    const perRinggit = futureValue(0, 12, plan.extraReturn, current.years)
+    const exact = needed / perRinggit
+    extraMonthly = Number.isFinite(exact) ? Math.ceil(exact / STEP) * STEP : null
+  }
+
+  const affordable = current.passiveIncome / (1 + profile.inflationRate) ** current.years
+  return { age, extraMonthly, monthlyExpenses: Math.floor(affordable / STEP) * STEP || null }
+}

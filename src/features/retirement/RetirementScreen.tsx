@@ -1,0 +1,216 @@
+import { ChevronRight, RotateCcw } from 'lucide-react'
+import { type ReactNode, useId, useMemo, useRef, useState } from 'react'
+import type { Records } from '../../data/db'
+import { ageOn, type Retirement } from '../../domain/finance'
+import type { Asset, Loan, Profile } from '../../domain/types'
+import { latestAge, projectScenario, savedPlan, type Scenario, solve, STEP } from '../../domain/whatIf'
+import { money, rate } from '../../format'
+import { card, plainButton, primaryButton } from '../../ui'
+import { RetirementGap } from '../dashboard/RetirementGap'
+
+type Go = (screen: 'Assets' | 'Profile') => void
+
+export function RetirementScreen({ records, onGo }: { records: Records; onGo: Go }) {
+  const { profile, assets, loans } = records
+  if (profile) return <Planner profile={profile} assets={assets} loans={loans} onGo={onGo} />
+  return (
+    <section className={card}>
+      <h2 className="text-lg font-bold tracking-tight">Set up your profile first</h2>
+      <p className="mt-1 mb-4 max-w-prose text-muted">Your age, salary and living costs are needed to project your retirement.</p>
+      <button type="button" className={primaryButton} onClick={() => onGo('Profile')}>Set up profile</button>
+    </section>
+  )
+}
+
+const result = (gap: number) => `${money(Math.abs(gap))} ${gap > 0 ? 'short' : 'left over'} each month`
+
+function Planner({ profile, assets, loans, onGo }: { profile: Profile; assets: Asset[]; loans: Loan[]; onGo: Go }) {
+  const today = useMemo(() => new Date(), [])
+  const [changes, setChanges] = useState<Partial<Scenario>>({})
+  const plan = useMemo(() => savedPlan(profile, assets, today), [profile, assets, today])
+  const saved = useMemo(() => projectScenario(plan, profile, assets, loans, today), [plan, profile, assets, loans, today])
+  const answers = useMemo(() => solve(plan, profile, assets, loans, today), [plan, profile, assets, loans, today])
+
+  const scenario = { ...plan, ...changes }
+  const outlook = projectScenario(scenario, profile, assets, loans, today)
+  const changed = (Object.keys(plan) as (keyof Scenario)[]).some((key) => scenario[key] !== plan[key])
+  const set = (key: keyof Scenario) => (value: number) => setChanges((now) => ({ ...now, [key]: value }))
+  const todaysMoney = Math.abs(outlook.gap) / (1 + profile.inflationRate) ** outlook.years
+  const age = ageOn(profile, today)
+  const solvable = Object.values(answers).some((answer) => answer !== null)
+
+  const controls = useRef<HTMLElement>(null)
+  const attempt = (change: Partial<Scenario>) => {
+    setChanges(change)
+    // The suggestions sit below the controls, so on phones the result would change out of sight.
+    controls.current?.scrollIntoView({ block: 'nearest' })
+  }
+
+  return (
+    <div className="grid items-start gap-4 xl:grid-cols-[1.65fr_1fr] xl:gap-5">
+      <div className="min-w-0 xl:sticky xl:top-9 xl:order-2">
+        <RetirementGap outlook={outlook}>
+          {outlook.years > 0 && <p className="mt-2 text-sm text-muted">About {money(todaysMoney)} in today’s money.</p>}
+          <p className="mt-2 text-sm font-medium">
+            {changed ? `Your saved plan: ${result(saved.gap)}.` : 'This is your saved plan.'}
+          </p>
+        </RetirementGap>
+      </div>
+
+      <div className="grid min-w-0 gap-4 xl:gap-5">
+        <section ref={controls} aria-labelledby="what-if" className={`${card} scroll-my-4`}>
+          <div className="-mt-2 flex items-center justify-between gap-4">
+            <h2 id="what-if" className="text-lg font-bold tracking-tight">Try a change</h2>
+            {/* Always takes up space, so the sliders don't move while being dragged. */}
+            <button type="button" className={`${plainButton} ${changed ? '' : 'invisible'}`} onClick={() => setChanges({})}>
+              <RotateCcw aria-hidden size={16} /> Reset
+            </button>
+          </div>
+          <p className="max-w-prose text-muted">Nothing you try here changes your profile.</p>
+          {/* Keeps the result in view while sliding on small screens. */}
+          <p aria-hidden className="sticky top-2 z-[1] mt-4 rounded-lg bg-accent-soft px-4 py-3 font-semibold text-accent-ink xl:hidden">
+            {result(outlook.gap)}
+          </p>
+          <p role="status" className="sr-only">{changed && result(outlook.gap)}</p>
+          <div className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+            <Slider label="Retire at" hint="Most EPF savings are locked until 55." value={scenario.retirementAge} text={`${scenario.retirementAge}`} min={age} max={latestAge(plan)} step={1} onChange={set('retirementAge')} />
+            <Slider label="Living costs a month" hint="In today’s money." value={scenario.monthlyExpenses} text={money(scenario.monthlyExpenses)} min={0} max={roundUp(Math.max(plan.monthlyExpenses * 2, answers.monthlyExpenses ?? 0))} step={STEP} onChange={set('monthlyExpenses')} />
+            <Slider label="Save extra a month" hint="On top of what you contribute now." value={scenario.extraMonthly} text={money(scenario.extraMonthly)} min={0} max={roundUp(Math.max(2000, answers.extraMonthly ?? 0))} step={STEP} onChange={set('extraMonthly')} />
+            <Slider label="Return on extra savings" hint="Starts at your investments’ average." value={scenario.extraReturn} text={rate(scenario.extraReturn)} min={0} max={Math.max(0.1, plan.extraReturn)} step={0.001} onChange={set('extraReturn')} />
+          </div>
+        </section>
+
+        <section aria-labelledby="ways" className={card}>
+          <h2 id="ways" className="text-lg font-bold tracking-tight">{saved.gap > 0 ? 'Ways to close the gap' : 'Room in your plan'}</h2>
+          <p className="mt-1 max-w-prose text-muted">
+            {saved.gap > 0
+              ? solvable ? 'Each amount or age is enough on its own. Choose one to try it.' : 'No single change is enough with your current numbers.'
+              : 'Your saved plan covers your living costs. Choose one to try it.'}
+          </p>
+          <ul className="mt-3">
+            <Way
+              text={answers.age === null ? `Working until ${latestAge(plan)} wouldn’t be enough on its own.` : `Retire at ${answers.age}`}
+              detail={answers.age === null ? undefined : compareAge(answers.age, plan.retirementAge)}
+              onTry={answers.age === null ? undefined : () => attempt({ retirementAge: answers.age! })}
+            />
+            {saved.gap > 0 && (
+              <Way
+                text={answers.extraMonthly === null ? 'Saving more can’t close the gap.' : `Save ${money(answers.extraMonthly)} more a month`}
+                detail={answers.extraMonthly === null ? undefined : `Earning ${rate(plan.extraReturn)} a year`}
+                onTry={answers.extraMonthly === null ? undefined : () => attempt({ extraMonthly: answers.extraMonthly! })}
+              />
+            )}
+            <Way
+              text={answers.monthlyExpenses === null ? 'Your projected investments wouldn’t cover any living costs.' : `Live on ${money(answers.monthlyExpenses)} a month`}
+              detail={answers.monthlyExpenses === null ? undefined : `In today’s money. You spend ${money(plan.monthlyExpenses)} now.`}
+              onTry={answers.monthlyExpenses === null ? undefined : () => attempt({ monthlyExpenses: answers.monthlyExpenses! })}
+            />
+          </ul>
+        </section>
+
+        <Breakdown outlook={outlook} onGo={onGo} />
+      </div>
+    </div>
+  )
+}
+
+const roundUp = (amount: number) => Math.ceil(amount / 100) * 100
+
+function compareAge(age: number, planned: number) {
+  const years = Math.abs(age - planned)
+  if (years === 0) return 'The age in your plan'
+  return `${years} ${years === 1 ? 'year' : 'years'} ${age > planned ? 'later' : 'earlier'} than your plan`
+}
+
+interface SliderProps {
+  label: string
+  hint?: string
+  value: number
+  text: string
+  min: number
+  max: number
+  step: number
+  onChange: (value: number) => void
+}
+
+function Slider({ label, hint, value, text, onChange, ...range }: SliderProps) {
+  const id = useId()
+  return (
+    <div className="min-w-0">
+      <div className="flex items-baseline justify-between gap-3">
+        <label htmlFor={id} className="font-medium">{label}</label>
+        <span className="text-lg font-bold tracking-tight whitespace-nowrap tabular-nums">{text}</span>
+      </div>
+      <input
+        id={id}
+        type="range"
+        {...range}
+        value={value}
+        aria-valuetext={text}
+        aria-describedby={hint && `${id}-hint`}
+        onChange={(event) => onChange(event.target.valueAsNumber)}
+        className="block h-11 w-full cursor-pointer accent-own"
+      />
+      {hint && <p id={`${id}-hint`} className="text-sm text-muted">{hint}</p>}
+    </div>
+  )
+}
+
+function Way({ text, detail, onTry }: { text: string; detail?: string; onTry?: () => void }) {
+  const content: ReactNode = (
+    <span className="min-w-0">
+      <span className={`block ${onTry ? 'font-semibold' : 'text-muted'}`}>{text}</span>
+      {detail && <span className="block text-sm text-muted">{detail}</span>}
+    </span>
+  )
+  return (
+    <li className="border-t border-line first:border-t-0">
+      {onTry ? (
+        <button type="button" onClick={onTry} className="flex w-full cursor-pointer items-center justify-between gap-3 py-3 text-left hover:text-accent-ink">
+          {content}
+          <ChevronRight aria-hidden size={16} className="shrink-0 text-muted" />
+        </button>
+      ) : (
+        <div className="py-3">{content}</div>
+      )}
+    </li>
+  )
+}
+
+function Breakdown({ outlook, onGo }: { outlook: Retirement; onGo: Go }) {
+  const { age, year, investments, loansLeft, netWorth } = outlook
+  return (
+    <section aria-labelledby="breakdown" className={card}>
+      <h2 id="breakdown" className="text-lg font-bold tracking-tight">What you’d have at {age}</h2>
+      {investments.length === 0 ? (
+        <>
+          <p className="mt-1 mb-4 max-w-prose text-muted">You have no investments yet. Add EPF, ASB or anything else that grows towards retirement.</p>
+          <button type="button" className={plainButton} onClick={() => onGo('Assets')}>Go to Assets</button>
+        </>
+      ) : (
+        <dl className="mt-3 tabular-nums">
+          {investments.toSorted((a, b) => b.value - a.value).map(({ id, name, value }) => (
+            <Row key={id} label={name} value={value} />
+          ))}
+          {loansLeft > 0 && <Row label="Loans still owed" value={-loansLeft} />}
+          <div className="flex justify-between gap-3 border-t border-axis pt-3 font-bold">
+            <dt>Projected net worth</dt>
+            <dd className="whitespace-nowrap">{money(netWorth)}</dd>
+          </div>
+        </dl>
+      )}
+      <p className="mt-4 max-w-prose text-sm text-muted">
+        Shown in {year} ringgit. This is an estimate that assumes your salary, contributions and returns stay the same every year, and that you live on investment income without selling anything.
+      </p>
+    </section>
+  )
+}
+
+function Row({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="flex justify-between gap-3 border-t border-line py-2.5 first:border-t-0">
+      <dt className="min-w-0 break-words">{label}</dt>
+      <dd className="whitespace-nowrap">{money(value)}</dd>
+    </div>
+  )
+}
