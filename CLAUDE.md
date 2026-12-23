@@ -71,6 +71,7 @@ The `lg` breakpoint switches between bottom tabs and the sidebar. On phones the 
 
 ## Product decisions
 
+- Health scores use plain names, with the spreadsheet's three groups as headings and its standard term in each score's pop-up. They keep one four-level scale instead of the spreadsheet's grades.
 - Every screen says that data stays in this browser (`App.tsx`). Before adding anything that sends data out, such as analytics or error reporting, ask the user and correct that note.
 - No backup reminder on the dashboard. The user removed it. The last backup date shows in Profile.
 - Leave out cash flow tracking, net worth history and growth charts. The user removed them.

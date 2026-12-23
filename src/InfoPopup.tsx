@@ -15,19 +15,22 @@ interface Props extends Info {
   /** Names the button when its content is only an icon. */
   label?: string
   className: string
+  /** Shown below the text. */
+  details?: ReactNode
   /** What the button shows. */
   children: ReactNode
 }
 
 /** A button that opens a short explanation. The browser closes it on Esc or a tap outside. */
-export function InfoPopup({ title, text, note, link, label, className, children }: Props) {
+export function InfoPopup({ title, text, note, link, details, label, className, children }: Props) {
   const id = useId()
   return (
     <>
       <button type="button" popoverTarget={id} aria-label={label} className={`cursor-pointer ${className}`}>{children}</button>
-      <div id={id} popover="auto" role="dialog" aria-labelledby={`${id}-title`} className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-card p-5 text-ink backdrop:bg-black/50">
+      <div id={id} popover="auto" role="dialog" aria-labelledby={`${id}-title`} className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] overscroll-contain max-w-sm rounded-2xl bg-card p-5 text-ink backdrop:bg-black/50">
         <h3 id={`${id}-title`} className="text-lg font-bold tracking-tight">{title}</h3>
         <p className="mt-2">{text}</p>
+        {details}
         {note && <p className="mt-2 text-sm text-muted">{note}</p>}
         <div className="mt-4 flex flex-wrap gap-3">
           {link && (

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { assets, loans, profile } from '../data/sample'
 import { expensesWithoutLoans, futureValue, includeInstalments, loanBalance, monthlyInstalment, monthsBetween, projectRetirement, summarise } from './finance'
-import { healthMetrics } from './health'
+import { GROUPS, healthMetrics } from './health'
 import type { Loan } from './types'
 
 const on = new Date(2026, 11, 22)
@@ -86,4 +86,29 @@ describe('edge cases', () => {
     expect(r.expenses).toBeCloseTo(999.492063, 5)
     expect(r.netWorth).toBeCloseTo(51000 - 29390.28571, 4)
   })
+})
+
+describe('score explanations', () => {
+  it('shows the formula with real amounts', () => {
+    expect(metric('liquidity').working).toBe('RM 1,000 ÷ RM 2,000')
+    expect(metric('freedom').working).toBe('RM 51,000 × 4.5% ÷ RM 24,000')
+    expect(metric('dsr', summary, { ...profile, netSalary: 0 }).working).toBeNull()
+  })
+  it('lists the ranges used for scoring', () => {
+    const ranges = (id: string, s = summary) => metric(id, s).grades.map((g) => `${g.level}: ${g.range}`)
+    expect(ranges('liquidity')).toEqual(['Excellent: 12 months or more', 'Strong: 6 months to under 12 months', 'Fair: 3 months to under 6 months', 'Weak: Under 3 months'])
+    expect(ranges('cash-share')).toEqual(['Strong: 15% to 65%', 'Fair: 10% to under 15%, or over 65%', 'Weak: Under 10%'])
+    expect(ranges('dsr')).toEqual(['Excellent: Under 10%', 'Strong: 10% to under 35%', 'Fair: 35% to 45%', 'Weak: Over 45%'])
+    expect(ranges('debt')).toEqual(['Excellent: Under 15%', 'Strong: 15% to under 40%', 'Fair: 40% to 70%', 'Weak: Over 70%'])
+    expect(ranges('income', { ...summary, age: 45 })[0]).toBe('Excellent: 12x or more')
+    expect(metric('income', { ...summary, age: 45 }).gradesFor).toBe('ages 41 to 50')
+  })
+  it('scores the edges of falling scales as listed', () => {
+    const debt = (liabilities: number) => metric('debt', { ...summary, assets: 100, liabilities }).level
+    expect([14, 15, 39, 40, 70, 71].map(debt)).toEqual(['Excellent', 'Strong', 'Strong', 'Fair', 'Fair', 'Weak'])
+  })
+})
+
+it('keeps health scores in group order', () => {
+  expect(healthMetrics(profile, summary).map((m) => m.group)).toEqual(GROUPS.flatMap((g) => [g, g]))
 })
