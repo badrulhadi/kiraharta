@@ -57,7 +57,7 @@ Every screen also has:
 
 ### Overview (`features/overview`)
 
-- Net worth, total assets and total liabilities. The last two open to list each item, largest first. Their bars share one scale.
+- **One net worth card** with the total assets and total liabilities behind it. The totals always show, and each opens to list its items, largest first. Their bars share one scale.
 - **Financial health:** six scores in three groups. Each opens to show a question, advice and a "How this is scored" pop-up.
 - **Retirement card:** passive income a month is the main figure, followed by expenses, the shortfall or surplus, and projected net worth.
 
