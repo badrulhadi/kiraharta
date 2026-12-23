@@ -19,16 +19,12 @@ function show({ value, unit }: Metric) {
 }
 
 export function Health({ metrics }: { metrics: Metric[] }) {
-  const healthy = metrics.filter((m) => m.level === 'Strong' || m.level === 'Excellent').length
-  const scored = metrics.filter((m) => m.level !== null).length
   return (
     <section aria-labelledby="health" className={`${card} min-w-0`}>
-      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
-        <h2 id="health" className="text-lg font-bold tracking-tight">Financial health</h2>
-        <p className="text-muted">{healthy} of {scored} strong or better</p>
-      </div>
+      <h2 id="health" className="text-lg font-bold tracking-tight">Financial health</h2>
+      <p className="mt-1 text-sm text-muted">How strong your finances are today, based on your assets, loans and profile.</p>
       {GROUPS.map((group) => (
-        <div key={group} className="mt-5 first-of-type:mt-3">
+        <div key={group} className="mt-5">
           <h3 id={`health-${group}`} className="border-b border-axis pb-2 text-sm font-semibold text-muted">{group}</h3>
           <ul aria-labelledby={`health-${group}`}>
             {metrics.filter((m) => m.group === group).map((m) => <Row key={m.id} metric={m} />)}
