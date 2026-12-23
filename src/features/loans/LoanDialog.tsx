@@ -46,7 +46,7 @@ export function LoanDialog({ loan, onClose }: { loan: Loan | null; onClose: () =
       )}
       <div className="mt-5 space-y-4">
         <Field label="Name" error={errors.name?.message} maxLength={60} {...register('name')} />
-        <Field label="Amount borrowed (RM)" hint="The original amount, not what is left." error={errors.principal?.message} inputMode="decimal" {...register('principal')} />
+        <Field label="Amount borrowed (RM)" hint="The original amount, not what is left." error={errors.principal?.message} amount {...register('principal')} />
         <fieldset className="space-y-3">
           <legend className="mb-2 font-medium">How interest or profit is charged</legend>
           <Check type="radio" value="flat" label="Flat rate" hint="On the original amount. Usual for PTPTN and many car and personal loans." {...register('method')} />

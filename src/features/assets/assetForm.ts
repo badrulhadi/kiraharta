@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { suggestions } from '../../data/suggestions'
 import type { Asset } from '../../domain/types'
-import { parseAmount, parseRate, rateText } from '../../forms/parse'
+import { amountText, parseAmount, parseRate, rateText } from '../../forms/parse'
 import { suggestionInfo } from '../../forms/suggestionInfo'
 
 /** Only EPF contributions follow salary. KWSP is its Malay name. */
@@ -52,12 +52,12 @@ export const emptyForm: AssetForm = {
 
 export const toForm = (asset: Asset): AssetForm => ({
   name: asset.name,
-  balance: String(asset.balance),
+  balance: amountText(asset.balance),
   liquid: asset.liquid,
   investment: asset.investment,
   annualReturn: rateText(asset.annualReturn),
   fromSalary: asset.monthlyContribution === 'epf',
-  monthlyContribution: asset.monthlyContribution === 'epf' ? '0' : String(asset.monthlyContribution),
+  monthlyContribution: asset.monthlyContribution === 'epf' ? '0' : amountText(asset.monthlyContribution),
 })
 
 const preset = (name: string, values: Partial<AssetForm>) => ({ ...emptyForm, name, ...values })

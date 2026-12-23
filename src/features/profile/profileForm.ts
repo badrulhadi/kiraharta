@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { suggestions } from '../../data/suggestions'
 import type { Profile } from '../../domain/types'
-import { parseAmount, parseRate, rateText } from '../../forms/parse'
+import { amountText, parseAmount, parseRate, rateText } from '../../forms/parse'
 
 const whole = (text: string, min: number, max: number) => {
   const value = /^\s*\d{1,4}\s*$/.test(text) ? Number(text) : NaN
@@ -51,11 +51,11 @@ export const emptyProfile: ProfileForm = {
 export const toProfileForm = (p: Profile): ProfileForm => ({
   name: p.name,
   birthYear: String(p.birthYear),
-  grossSalary: String(p.grossSalary),
-  netSalary: String(p.netSalary),
+  grossSalary: amountText(p.grossSalary),
+  netSalary: amountText(p.netSalary),
   employeeEpfRate: rateText(p.employeeEpfRate),
   employerEpfRate: rateText(p.employerEpfRate),
-  monthlyExpenses: String(p.monthlyExpenses),
+  monthlyExpenses: amountText(p.monthlyExpenses),
   retirementAge: String(p.retirementAge),
   inflationRate: rateText(p.inflationRate),
   passiveIncomeRate: rateText(p.passiveIncomeRate),

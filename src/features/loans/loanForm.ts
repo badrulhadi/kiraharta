@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { suggestions } from '../../data/suggestions'
 import type { Loan } from '../../domain/types'
-import { dateText, parseAmount, parseDate, parseRate, rateText } from '../../forms/parse'
+import { amountText, dateText, parseAmount, parseDate, parseRate, rateText } from '../../forms/parse'
 
 /** Whole or half years, so the number of instalments is always whole. */
 export function parseYears(text: string): number | null {
@@ -43,7 +43,7 @@ export const emptyLoan: LoanForm = { name: '', method: 'flat', principal: '', an
 export const toLoanForm = (loan: Loan): LoanForm => ({
   name: loan.name,
   method: loan.method,
-  principal: String(loan.principal),
+  principal: amountText(loan.principal),
   annualRate: rateText(loan.annualRate),
   years: String(loan.years),
   startDate: dateText(loan.startDate),

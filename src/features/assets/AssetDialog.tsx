@@ -50,7 +50,7 @@ export function AssetDialog({ asset, profile, onClose }: { asset: Asset | null; 
       )}
       <div className="mt-5 space-y-4">
         <Field label="Name" error={errors.name?.message} maxLength={60} {...register('name')} />
-        <Field label={locked ? 'Current market value (RM)' : 'Current balance or value (RM)'} error={errors.balance?.message} inputMode="decimal" {...register('balance')} />
+        <Field label={locked ? 'Current market value (RM)' : 'Current balance or value (RM)'} error={errors.balance?.message} amount {...register('balance')} />
         {locked ? (
           // Not registered, so the form keeps the real choices in case the name changes.
           <>
@@ -78,7 +78,7 @@ export function AssetDialog({ asset, profile, onClose }: { asset: Asset | null; 
               />
             )}
             {!(epf && fromSalary) && (
-              <Field label="Monthly contribution (RM)" error={errors.monthlyContribution?.message} inputMode="decimal" {...register('monthlyContribution')} />
+              <Field label="Monthly contribution (RM)" error={errors.monthlyContribution?.message} amount {...register('monthlyContribution')} />
             )}
           </div>
         )}

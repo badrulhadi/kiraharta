@@ -74,14 +74,14 @@ export function ProfileScreen({ records, draft }: { records: Records; draft: Pro
           <Field label="Birth year" inputMode="numeric" {...field('birthYear')} />
         </Section>
         <Section title="Monthly money">
-          <Field label="Gross salary (RM)" hint="Before EPF, tax and other deductions." {...number} {...field('grossSalary')} />
-          <Field label="Net salary (RM)" hint="What reaches your bank account." info={netSalaryHelp} {...number} {...field('netSalary')} />
+          <Field label="Gross salary (RM)" hint="Before EPF, tax and other deductions." amount {...field('grossSalary')} />
+          <Field label="Net salary (RM)" hint="What reaches your bank account." info={netSalaryHelp} amount {...field('netSalary')} />
           <Field
             label="Monthly expenses (RM)"
             hint={instalments > 0
               ? `Everything you spend, including your ${money(instalments)} in loan instalments. Update it when a loan starts or ends.`
               : 'Everything you spend, including any loan instalments.'}
-            {...number} {...field('monthlyExpenses')} />
+            amount {...field('monthlyExpenses')} />
         </Section>
         <Section title="EPF">
           <Field label="Your contribution (%)" hint={suggestions.employeeEpfRate.text} {...number} {...field('employeeEpfRate')} />

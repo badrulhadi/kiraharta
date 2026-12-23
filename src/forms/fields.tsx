@@ -1,11 +1,24 @@
 import { Info } from 'lucide-react'
-import { type InputHTMLAttributes, type Ref, useId } from 'react'
+import { type ChangeEvent, type InputHTMLAttributes, type Ref, useId } from 'react'
 import { type Info as FieldInfo, InfoPopup } from '../InfoPopup'
+import { groupDigits, groupedCaret } from './parse'
 
 type InputProps = InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; error?: string; ref?: Ref<HTMLInputElement> }
 
-/** `info` is longer background, opened from an info button. */
-export function Field({ label, hint, error, info, ...input }: InputProps & { info?: FieldInfo }) {
+/** Adds commas while typing, keeping the cursor beside the same digit. */
+function groupInput({ target, nativeEvent }: ChangeEvent<HTMLInputElement>) {
+  const { value, selectionStart } = target
+  const grouped = groupDigits(value)
+  if (grouped === value) return
+  target.value = grouped
+  let caret = groupedCaret(value, selectionStart ?? value.length, grouped)
+  // Deleting forwards over a comma puts it straight back, so step past it.
+  if ((nativeEvent as InputEvent).inputType === 'deleteContentForward' && grouped[caret] === ',') caret++
+  target.setSelectionRange(caret, caret)
+}
+
+/** `amount` is for ringgit, which gets thousands commas. `info` is longer background, opened from an info button. */
+export function Field({ label, hint, error, info, amount, ...input }: InputProps & { info?: FieldInfo; amount?: boolean }) {
   const id = useId()
   return (
     <div>
@@ -21,6 +34,13 @@ export function Field({ label, hint, error, info, ...input }: InputProps & { inf
       <input
         autoComplete="off"
         {...input}
+        {...(amount && {
+          inputMode: 'decimal' as const,
+          onChange: (event: ChangeEvent<HTMLInputElement>) => {
+            groupInput(event)
+            input.onChange?.(event)
+          },
+        })}
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={`${id}-note`}
