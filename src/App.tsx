@@ -1,10 +1,10 @@
-import { Landmark, LayoutDashboard, LockKeyhole, Sunrise, UserRound, WalletCards } from 'lucide-react'
+import { Landmark, LayoutDashboard, LockKeyhole, TrendingUp, UserRound, WalletCards } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useRecords } from './data/db'
 import { AssetsScreen } from './features/assets/AssetsScreen'
+import { GrowthScreen } from './features/growth/GrowthScreen'
 import { LoansScreen } from './features/loans/LoansScreen'
 import { type ProfileDraft, ProfileScreen } from './features/profile/ProfileScreen'
-import { RetirementScreen } from './features/retirement/RetirementScreen'
 import { InfoPopup } from './InfoPopup'
 import { ThemeSwitch } from './ThemeSwitch'
 import { Dashboard } from './features/dashboard/Dashboard'
@@ -13,7 +13,8 @@ const screens = [
   { id: 'Overview', icon: LayoutDashboard },
   { id: 'Assets', icon: WalletCards },
   { id: 'Loans', icon: Landmark },
-  { id: 'Retirement', icon: Sunrise },
+  // features/retirement/RetirementScreen.tsx is hidden for now and can take a tab again later.
+  { id: 'Growth', icon: TrendingUp },
   { id: 'Profile', icon: UserRound },
 ] as const
 
@@ -80,7 +81,7 @@ export function App() {
         ) : screen === 'Profile' ? (
           <ProfileScreen records={records} draft={profileDraft} />
         ) : (
-          <RetirementScreen records={records} onGo={go} />
+          <GrowthScreen records={records} onGo={go} />
         )}
       </main>
     </div>

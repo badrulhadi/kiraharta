@@ -46,6 +46,7 @@ Dependencies point one way: `features` → `forms` / `data` → `domain`.
 
 - `finance.ts` holds balances and the retirement projection. `health.ts` turns a `Summary` into six metrics on one scale: Weak, Fair, Strong, Excellent. A metric without meaning, such as a ratio with no income, has a `null` value or level instead of a misleading score.
 - `whatIf.ts` treats extra savings as one more investment and calls `projectRetirement`, so the Retirement screen and dashboard can't disagree. What-if changes are never saved.
+- `growth.ts` gives the Growth screen's yearly values. They end on the same investment values as `projectRetirement`.
 - `data/sample.ts` holds the spreadsheet's first profile, for tests only. The "matches the spreadsheet" tests protect parity with it.
 - Three differences from the spreadsheet are deliberate: retirement expenses leave out loan instalments, liquid assets above 65% of net worth score Fair, and new profiles start with a 4% passive income rate, not 4.5%. `sample.ts` keeps 4.5% for the parity tests.
 
@@ -74,6 +75,7 @@ The `lg` breakpoint switches between bottom tabs and the sidebar. On phones the 
 - Health scores use plain names, with the spreadsheet's three groups as headings and its standard term in each score's pop-up. They keep one four-level scale instead of the spreadsheet's grades.
 - Every screen says that data stays in this browser (`App.tsx`). Before adding anything that sends data out, such as analytics or error reporting, ask the user and correct that note.
 - No backup reminder on the dashboard. The user removed it. The last backup date shows in Profile.
-- Leave out cash flow tracking, net worth history and growth charts. The user removed them.
+- Leave out cash flow tracking and net worth history. The user removed them. The Growth screen's graph shows predicted investment growth only.
+- The Retirement screen (`features/retirement`, `whatIf.ts`) is hidden, not deleted, because it may return. Growth has its tab. Keep it compiling and its tests passing.
 - The dashboard is called Overview on screen. It is for financial health, net worth, assets, liabilities and projected retirement.
 - Keep the colour blend subtle: strong only on net worth, faint elsewhere.
