@@ -1,4 +1,4 @@
-import { Landmark, LayoutDashboard, LockKeyhole, TrendingUp, UserRound, WalletCards } from 'lucide-react'
+import { Landmark, LayoutDashboard, TrendingUp, UserRound, WalletCards } from 'lucide-react'
 import { Fragment, useRef } from 'react'
 import { useRecords } from './data/db'
 import { AssetsScreen } from './features/assets/AssetsScreen'
@@ -6,9 +6,9 @@ import { GrowthScreen } from './features/growth/GrowthScreen'
 import { LoansScreen } from './features/loans/LoansScreen'
 import { OverviewScreen } from './features/overview/OverviewScreen'
 import { type ProfileDraft, ProfileScreen } from './features/profile/ProfileScreen'
-import { InfoPopup } from './InfoPopup'
 import { t } from './language'
 import { LanguageSwitch } from './LanguageSwitch'
+import { PrivacyNotice } from './PrivacyNotice'
 import { ThemeSwitch } from './ThemeSwitch'
 import { useLanguage } from './useLanguage'
 import { useScreen } from './useScreen'
@@ -79,17 +79,7 @@ export function App() {
             <ThemeSwitch />
           </div>
         </header>
-        <InfoPopup
-          title={t('Your data stays with you', 'Data anda kekal dengan anda')}
-          text={t(
-            'Kira Harta has no account and no server for your data. What you enter is saved only in this browser and isn’t sent to anyone. Anyone who can use this browser can see it, and clearing the browser’s data deletes it, so keep a backup. Visits are counted to see how much the app is used. That never includes what you enter.',
-            'Kira Harta tiada akaun dan tiada pelayan untuk data anda. Apa yang anda masukkan disimpan dalam pelayar ini sahaja dan tidak dihantar kepada sesiapa. Sesiapa yang boleh menggunakan pelayar ini boleh melihatnya, dan mengosongkan data pelayar akan memadamnya, jadi buatlah sandaran. Lawatan dikira untuk mengetahui sejauh mana aplikasi ini digunakan. Kiraan ini tidak termasuk apa yang anda masukkan.',
-          )}
-          className="mb-2 flex min-h-11 items-center gap-2 text-left text-sm text-muted hover:text-ink"
-        >
-          <LockKeyhole aria-hidden size={16} className="shrink-0 text-accent-ink" />
-          <span className="underline decoration-line underline-offset-4">{t('Private: your data stays in this browser', 'Peribadi: data anda kekal dalam pelayar ini')}</span>
-        </InfoPopup>
+        <PrivacyNotice />
         {/* Starts the screen afresh, so messages already shown don't stay in the other language. */}
         <Fragment key={language}>
           {records === null ? (
