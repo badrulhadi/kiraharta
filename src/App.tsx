@@ -19,6 +19,9 @@ const screens = [
   { id: 'Profile', icon: UserRound },
 ] as const
 
+// Relative, because GitHub Pages serves the app from a subfolder.
+const logo = `${import.meta.env.BASE_URL}icon.svg`
+
 const ids = screens.map(({ id }) => id)
 
 export function App() {
@@ -32,7 +35,9 @@ export function App() {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] lg:sticky lg:top-0 lg:h-dvh lg:border-t-0 lg:border-r lg:p-4"
       >
-        <p className="hidden px-3 pt-2 pb-7 text-xl font-bold tracking-tight lg:block">Kira Harta</p>
+        <p className="hidden items-center gap-2.5 px-2 pt-2 pb-7 text-xl font-bold tracking-tight lg:flex">
+          <img src={logo} alt="" width={32} height={32} /> Kira Harta
+        </p>
         <ul className="grid grid-cols-5 lg:block lg:space-y-1">
           {screens.map(({ id, icon: Icon }) => (
             <li key={id}>
@@ -51,10 +56,13 @@ export function App() {
       </nav>
       <main className="mx-auto w-full max-w-6xl min-w-0 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:py-9">
         <header className="flex items-center justify-between gap-4">
-          <div>
-            {/* The sidebar shows the name on large screens. */}
-            <p className="font-bold tracking-tight text-accent-ink lg:hidden">Kira Harta</p>
-            <h1 className="text-2xl font-bold tracking-tight">{screen}</h1>
+          <div className="flex min-w-0 items-center gap-3">
+            {/* The sidebar shows the logo and name on large screens. */}
+            <img src={logo} alt="" width={44} height={44} className="shrink-0 lg:hidden" />
+            <div>
+              <p className="font-bold tracking-tight text-accent-ink lg:hidden">Kira Harta</p>
+              <h1 className="text-2xl font-bold tracking-tight">{screen}</h1>
+            </div>
           </div>
           <ThemeSwitch />
         </header>

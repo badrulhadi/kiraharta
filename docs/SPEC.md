@@ -33,7 +33,7 @@ It is a responsive web app for one person, in English and ringgit. It has no acc
 
 ## 3. Screens
 
-There is no router. `useScreen.ts` holds the current screen and ties it to the browser's history. Back returns to Overview from any other screen, then leaves the app. Tabs are at the bottom on phones and in a sidebar from 64rem wide.
+There is no router. `useScreen.ts` holds the current screen and ties it to the browser's history. Back returns to Overview from any other screen, then leaves the app. Tabs are at the bottom on phones and in a sidebar from 64rem wide. The logo and name are in the header on phones and in the sidebar on larger screens.
 
 ### Overview (`features/overview`)
 
