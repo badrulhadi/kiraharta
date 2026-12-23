@@ -2,6 +2,7 @@ import { Download, Trash2, Upload } from 'lucide-react'
 import { type ChangeEvent, useRef, useState } from 'react'
 import { downloadBackup, forgetLastBackup, lastBackup, readBackup } from '../../data/backup'
 import { type Records, replaceRecords } from '../../data/db'
+import { forgetGuide } from '../../data/guide'
 import { fullDate } from '../../format'
 import { card, dangerButton, dangerPlainButton, plainButton, primaryButton } from '../../ui'
 
@@ -57,6 +58,7 @@ export function Backup({ records, onReplaced }: { records: Records; onReplaced: 
     try {
       await replaceRecords({ profile: null, assets: [], loans: [] })
       forgetLastBackup()
+      forgetGuide()
       onReplaced()
       setMessage({ text: 'All data cleared.' })
     } catch {
@@ -67,7 +69,7 @@ export function Backup({ records, onReplaced }: { records: Records; onReplaced: 
 
   return (
     <section aria-labelledby="backup" className={`${card} min-w-0`}>
-      <h2 id="backup" className="text-lg font-bold tracking-tight">Backup</h2>
+      <h2 id="backup" className="scroll-mt-6 text-lg font-bold tracking-tight">Backup</h2>
       <p className="mt-1 text-muted">Everything is kept in this browser only. Clearing its data deletes it all, so keep a backup file.</p>
       <p className="mt-3 font-medium">{last ? `Last backup: ${fullDate(last)}` : 'No backup made yet'}</p>
       <div className="mt-4 flex flex-wrap gap-3">

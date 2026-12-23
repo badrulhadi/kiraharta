@@ -43,9 +43,15 @@ There is no router. `useScreen.ts` holds the current screen and ties it to the b
 
 | Situation | What shows |
 |---|---|
-| No assets | A prompt to add one |
-| No profile | Net worth still works. A prompt replaces the scores and the retirement card |
+| No assets or no profile | The Get started card |
+| No profile, and Get started was hidden | Net worth still works. A prompt replaces the scores and the retirement card |
 | Expenses are used up by loan instalments | A prompt to check expenses replaces the retirement card |
+
+**Get started** guides new users through adding assets, loans and a profile, and ticks each one off.
+
+- It goes away once there is an asset and a profile. Loans don't count, because many people have none. **I have no loans** ticks that step.
+- **Hide this** keeps it hidden in this browser until all data is cleared.
+- **Restore a backup** shows only while nothing has been added, and opens Backup in Profile.
 
 ### Assets (`features/assets`)
 
@@ -189,7 +195,7 @@ The "matches the spreadsheet" tests protect everything else.
 ## 6. Storage, backup and privacy
 
 - Records are in IndexedDB, database `kiraharta`, through Dexie. `src/data/db.ts` is the only file that touches it.
-- `localStorage` holds only the theme (`theme`) and the last backup date (`last-backup`).
+- `localStorage` holds only the theme (`theme`), the last backup date (`last-backup`) and the Get started choices (`guide-hidden`, `no-loans`).
 - The app asks the browser to keep its data, but the browser can refuse.
 - Nothing entered in the app is sent anywhere. The one outside link is payroll.my, which opens in a new tab.
 - Backups are unencrypted JSON files. Restoring replaces everything in one step or changes nothing, and damaged or newer files are refused.
