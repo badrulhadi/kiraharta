@@ -4,10 +4,10 @@ import { useRecords } from './data/db'
 import { AssetsScreen } from './features/assets/AssetsScreen'
 import { GrowthScreen } from './features/growth/GrowthScreen'
 import { LoansScreen } from './features/loans/LoansScreen'
+import { OverviewScreen } from './features/overview/OverviewScreen'
 import { type ProfileDraft, ProfileScreen } from './features/profile/ProfileScreen'
 import { InfoPopup } from './InfoPopup'
 import { ThemeSwitch } from './ThemeSwitch'
-import { Dashboard } from './features/dashboard/Dashboard'
 
 const screens = [
   { id: 'Overview', icon: LayoutDashboard },
@@ -73,7 +73,7 @@ export function App() {
         {records === null ? (
           <p role="alert">Your browser is blocking storage for this site, so nothing can be loaded or saved. Private browsing is a common cause.</p>
         ) : records === undefined ? null : screen === 'Overview' ? (
-          <Dashboard records={records} onGo={go} />
+          <OverviewScreen records={records} onGo={go} />
         ) : screen === 'Assets' ? (
           <AssetsScreen assets={records.assets} profile={records.profile} />
         ) : screen === 'Loans' ? (

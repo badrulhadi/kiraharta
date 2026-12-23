@@ -1,6 +1,6 @@
 import { z } from 'zod'
+import { dateText, parseDate } from '../domain/dates'
 import { includeInstalments } from '../domain/finance'
-import { dateText, parseDate } from '../forms/parse'
 import { PROFILE_ID, type Records } from './db'
 
 /** Version 1 left loan instalments out of monthly expenses. */
@@ -54,7 +54,7 @@ export function writeBackup({ profile, assets, loans }: Records, on: Date): stri
   )
 }
 
-export type BackupResult = { ok: true; records: Records; createdAt: Date | null } | { ok: false; reason: string }
+type BackupResult = { ok: true; records: Records; createdAt: Date | null } | { ok: false; reason: string }
 
 export function readBackup(text: string, on: Date): BackupResult {
   let json: unknown

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import type { Retirement } from '../../domain/finance'
 import type { Profile } from '../../domain/types'
 import { money, percent, rate } from '../../format'
-import { InfoPopup } from '../../InfoPopup'
+import { Explanation, InfoPopup } from '../../InfoPopup'
 import { card } from '../../ui'
 
 interface Props {
@@ -14,7 +14,7 @@ interface Props {
   children?: ReactNode
 }
 
-export function RetirementGap({ outlook, profile, lead, children }: Props) {
+export function RetirementCard({ outlook, profile, lead, children }: Props) {
   const { age, year, netWorth, passiveIncome, expenses, gap } = outlook
   const covered = expenses > 0 ? passiveIncome / expenses : 1
   const income = lead === 'income'
@@ -57,24 +57,15 @@ export function RetirementGap({ outlook, profile, lead, children }: Props) {
 function Method({ outlook, profile }: { outlook: Retirement; profile: Profile }) {
   const { age, year, years, netWorth, passiveIncome } = outlook
   const todaysMoney = passiveIncome / (1 + profile.inflationRate) ** years
-  const parts = [
+  const parts: [string, string][] = [
     ['Passive income', netWorth > 0
       ? `${money(netWorth)} projected net worth × ${rate(profile.passiveIncomeRate)} a year ÷ 12 months.`
       : 'None, because your projected net worth isn’t above zero.'],
     ['Projected net worth', `Assets you count towards retirement, with their growth and contributions until ${age}. Your car and property aren’t included. Any loans you still owe then are taken off.`],
     ['Expenses', `Your monthly expenses${years > 0 ? `, rising ${rate(profile.inflationRate)} a year with inflation` : ''}.`],
     ...(years > 0 && passiveIncome > 0
-      ? [[`Why ${year} prices?`, `Things will cost more by then. ${money(passiveIncome)} in ${year} would buy about what ${money(todaysMoney)} buys today.`]]
+      ? [[`Why ${year} prices?`, `Things will cost more by then. ${money(passiveIncome)} in ${year} would buy about what ${money(todaysMoney)} buys today.`] satisfies [string, string]]
       : []),
   ]
-  return (
-    <dl>
-      {parts.map(([term, text]) => (
-        <div key={term} className="mt-4">
-          <dt className="font-semibold">{term}</dt>
-          <dd>{text}</dd>
-        </div>
-      ))}
-    </dl>
-  )
+  return <Explanation parts={parts} />
 }

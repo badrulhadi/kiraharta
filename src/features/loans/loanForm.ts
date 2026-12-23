@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { suggestions } from '../../data/suggestions'
+import { dateText, parseDate } from '../../domain/dates'
 import type { Loan } from '../../domain/types'
-import { amountText, dateText, parseAmount, parseDate, parseRate, rateText } from '../../forms/parse'
+import { amountText, parseAmount, parseRate, rateText } from '../../forms/parse'
 
 /** Whole or half years, so the number of instalments is always whole. */
 export function parseYears(text: string): number | null {

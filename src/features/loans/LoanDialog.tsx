@@ -2,12 +2,12 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import type { z } from 'zod'
 import { deleteLoan, newId, PROFILE_ID, saveLoan } from '../../data/db'
+import { dateText } from '../../domain/dates'
 import { loanBalance, monthlyInstalment } from '../../domain/finance'
 import type { Loan } from '../../domain/types'
 import { money } from '../../format'
 import { Check, Field, Presets } from '../../forms/fields'
 import { FormDialog } from '../../forms/FormDialog'
-import { dateText } from '../../forms/parse'
 import { emptyLoan, type LoanForm, loanPresets, loanSchema, toLoanForm } from './loanForm'
 
 export function LoanDialog({ loan, onClose }: { loan: Loan | null; onClose: () => void }) {

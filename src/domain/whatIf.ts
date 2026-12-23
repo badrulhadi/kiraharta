@@ -40,7 +40,7 @@ export function projectScenario(scenario: Scenario, profile: Profile, assets: As
   return projectRetirement({ ...profile, retirementAge }, extraMonthly > 0 ? [...assets, extra] : assets, loans, on, monthlyExpenses)
 }
 
-export interface Solutions {
+interface Solutions {
   /** Youngest age at which passive income covers expenses. */
   age: number | null
   /** Extra monthly savings that close the gap. Zero when there is no gap. */

@@ -6,11 +6,11 @@ import { card, primaryButton } from '../../ui'
 import { Health } from './Health'
 import { Position } from './Position'
 import { ExpensesTooLow } from './ExpensesTooLow'
-import { RetirementGap } from './RetirementGap'
+import { RetirementCard } from './RetirementCard'
 
 type Destination = 'Assets' | 'Profile'
 
-export function Dashboard({ records, onGo }: { records: Records; onGo: (screen: Destination) => void }) {
+export function OverviewScreen({ records, onGo }: { records: Records; onGo: (screen: Destination) => void }) {
   const today = useMemo(() => new Date(), [])
   const { profile, assets, loans } = records
   const summary = summarise(profile, assets, loans, today)
@@ -33,7 +33,7 @@ export function Dashboard({ records, onGo }: { records: Records; onGo: (screen: 
           <>
             <Health metrics={healthMetrics(profile, summary)} />
             {expensesWithoutLoans(profile, loans, today) > 0
-              ? <RetirementGap lead="income" profile={profile} outlook={projectRetirement(profile, assets, loans, today)} />
+              ? <RetirementCard lead="income" profile={profile} outlook={projectRetirement(profile, assets, loans, today)} />
               : <ExpensesTooLow onGo={onGo} />}
           </>
         ) : (

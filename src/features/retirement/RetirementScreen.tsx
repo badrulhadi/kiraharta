@@ -6,8 +6,8 @@ import type { Asset, Loan, Profile } from '../../domain/types'
 import { latestAge, projectScenario, savedPlan, type Scenario, solve, STEP } from '../../domain/whatIf'
 import { money, rate } from '../../format'
 import { card, plainButton, primaryButton } from '../../ui'
-import { ExpensesTooLow } from '../dashboard/ExpensesTooLow'
-import { RetirementGap } from '../dashboard/RetirementGap'
+import { ExpensesTooLow } from '../overview/ExpensesTooLow'
+import { RetirementCard } from '../overview/RetirementCard'
 
 type Go = (screen: 'Assets' | 'Profile') => void
 
@@ -51,12 +51,12 @@ function Planner({ profile, assets, loans, onGo }: { profile: Profile; assets: A
   return (
     <div className="grid items-start gap-4 xl:grid-cols-[1.65fr_1fr] xl:gap-5">
       <div className="min-w-0 xl:sticky xl:top-9 xl:order-2">
-        <RetirementGap lead="gap" profile={profile} outlook={outlook}>
+        <RetirementCard lead="gap" profile={profile} outlook={outlook}>
           {outlook.years > 0 && <p className="mt-2 text-sm text-muted">About {money(todaysMoney)} in today’s money.</p>}
           <p className="mt-2 text-sm font-medium">
             {changed ? `Your saved plan: ${result(saved.gap)}.` : 'This is your saved plan.'}
           </p>
-        </RetirementGap>
+        </RetirementCard>
       </div>
 
       <div className="grid min-w-0 gap-4 xl:gap-5">

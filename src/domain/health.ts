@@ -1,3 +1,4 @@
+import { money, rate } from '../format'
 import type { Summary } from './finance'
 import type { Profile } from './types'
 
@@ -76,19 +77,15 @@ const incomeLimits = (age: number): Limits =>
 const ageGroup = (age: number) =>
   age <= 30 ? 'age 30 and under' : age <= 40 ? 'ages 31 to 40' : age <= 50 ? 'ages 41 to 50' : 'age 51 and over'
 
-/** Rounded up, for amounts to aim for. */
-const rm = (n: number) => `RM ${Math.ceil(n).toLocaleString('en-MY')}`
-
-const amount = (n: number) => `RM ${Math.round(n).toLocaleString('en-MY')}`
-
 export function healthMetrics(profile: Profile, s: Summary): Metric[] {
   // Instalments are part of expenses, so a lower figure means a loan was added later.
   const outgoings = Math.max(profile.monthlyExpenses, s.instalments)
   const runway = divide(s.liquidAssets, outgoings)
-  const runwayGoal = runway === null ? 0 : runway < 3 ? 3 : runway < 6 ? 6 : 12
+  const runwayGoal = RUNWAY.find((months) => (runway ?? 0) < months)
 
   const cashShare = divide(s.liquidAssets, s.netWorth)
   const dsr = divide(s.instalments, profile.netSalary)
+  const healthyBurden = LOAN_BURDEN[1]
   const debt = divide(s.liabilities, s.assets)
   const limits = incomeLimits(s.age ?? 0)
   const income = divide(s.netWorth, profile.grossSalary * 12)
@@ -99,19 +96,19 @@ export function healthMetrics(profile: Profile, s: Summary): Metric[] {
     {
       id: 'liquidity', group: 'Survival', name: 'Emergency runway', term: 'Liquidity Ratio', unit: 'months', value: runway, level: rising(runway, RUNWAY),
       formula: 'Liquid assets ÷ monthly expenses',
-      working: runway === null ? null : `${amount(s.liquidAssets)} ÷ ${amount(outgoings)}`,
+      working: runway === null ? null : `${money(s.liquidAssets)} ÷ ${money(outgoings)}`,
       grades: risingGrades(RUNWAY, 'months'),
       question: 'How long could you pay your monthly expenses with no income?',
       advice:
         runway === null ? 'Add your monthly expenses to see this.'
-        : runway >= 12 ? 'You have a year or more covered.'
-        : `${rm(runwayGoal * outgoings - s.liquidAssets)} more in liquid savings gets you to ${runwayGoal} months.`,
+        : runwayGoal === undefined ? 'You have a year or more covered.'
+        : `${money(Math.ceil(runwayGoal * outgoings - s.liquidAssets))} more in liquid savings gets you to ${runwayGoal} months.`,
     },
     {
       id: 'cash-share', group: 'Survival', name: 'Accessible wealth', term: 'Liquid Asset to Net Worth Ratio', unit: 'percent', value: cashShare,
       level: cashShare === null ? null : cashShare > CASH.idle ? 'Fair' : rising(cashShare, [CASH.fair, CASH.strong, Infinity]),
       formula: 'Liquid assets ÷ net worth',
-      working: cashShare === null ? null : `${amount(s.liquidAssets)} ÷ ${amount(s.netWorth)}`,
+      working: cashShare === null ? null : `${money(s.liquidAssets)} ÷ ${money(s.netWorth)}`,
       grades: [
         { level: 'Strong', range: `${inUnit(CASH.strong, 'percent')} to ${inUnit(CASH.idle, 'percent')}` },
         { level: 'Fair', range: `${inUnit(CASH.fair, 'percent')} to under ${inUnit(CASH.strong, 'percent')}, or over ${inUnit(CASH.idle, 'percent')}` },
@@ -120,34 +117,34 @@ export function healthMetrics(profile: Profile, s: Summary): Metric[] {
       question: 'How much of your net worth can you reach quickly? This checks you aren’t asset rich but cash poor.',
       advice:
         cashShare === null ? 'This needs a net worth above zero.'
-        : cashShare > CASH.idle ? 'Above 65% may mean cash is sitting idle.'
-        : 'The healthy range is 15% to 65%.',
+        : cashShare > CASH.idle ? `Above ${inUnit(CASH.idle, 'percent')} may mean cash is sitting idle.`
+        : `The healthy range is ${inUnit(CASH.strong, 'percent')} to ${inUnit(CASH.idle, 'percent')}.`,
     },
     {
       id: 'dsr', group: 'Flexibility', name: 'Loan burden', term: 'Debt Service Ratio (DSR)', unit: 'percent', value: dsr,
       level: falling(dsr, LOAN_BURDEN),
       formula: 'Monthly loan instalments ÷ net salary',
-      working: dsr === null ? null : `${amount(s.instalments)} ÷ ${amount(profile.netSalary)}`,
+      working: dsr === null ? null : `${money(s.instalments)} ÷ ${money(profile.netSalary)}`,
       grades: fallingGrades(LOAN_BURDEN, 'percent'),
       question: 'How much of your take-home pay goes to loan instalments?',
       advice:
         dsr === null ? 'Add your net salary to see this.'
-        : dsr >= 0.35 ? `Instalments below ${rm(profile.netSalary * 0.35)} a month would be healthy. You pay ${rm(s.instalments)}.`
-        : 'Below 35% is healthy.',
+        : dsr >= healthyBurden ? `Instalments below ${money(profile.netSalary * healthyBurden)} a month would be healthy. You pay ${money(s.instalments)}.`
+        : `Below ${inUnit(healthyBurden, 'percent')} is healthy.`,
     },
     {
       id: 'debt', group: 'Flexibility', name: 'Debt against assets', term: 'Debt to Asset Ratio (Solvency)', unit: 'percent', value: debt,
       level: falling(debt, DEBT),
       formula: 'Total owed ÷ total assets',
-      working: debt === null ? null : `${amount(s.liabilities)} ÷ ${amount(s.assets)}`,
+      working: debt === null ? null : `${money(s.liabilities)} ÷ ${money(s.assets)}`,
       grades: fallingGrades(DEBT, 'percent'),
       question: 'How much of what you own is still owed to lenders?',
-      advice: debt === null ? 'Add an asset to see this.' : 'Below 40% is healthy. Below 15% is excellent.',
+      advice: debt === null ? 'Add an asset to see this.' : `Below ${inUnit(DEBT[1], 'percent')} is healthy. Below ${inUnit(DEBT[2], 'percent')} is excellent.`,
     },
     {
       id: 'income', group: 'Wealth', name: 'Wealth for your age', term: 'Net Worth to Income Ratio', unit: 'times', value: income, level: rising(income, limits),
       formula: 'Net worth ÷ yearly gross salary',
-      working: income === null ? null : `${amount(s.netWorth)} ÷ ${amount(profile.grossSalary * 12)}`,
+      working: income === null ? null : `${money(s.netWorth)} ÷ ${money(profile.grossSalary * 12)}`,
       grades: risingGrades(limits, 'times'),
       gradesFor: ageGroup(s.age ?? 0),
       question: 'How many years of gross salary have you built up?',
@@ -159,7 +156,7 @@ export function healthMetrics(profile: Profile, s: Summary): Metric[] {
     {
       id: 'freedom', group: 'Wealth', name: 'Financial independence', term: 'Financial Independence Ratio', unit: 'percent', value: freedom, level: rising(freedom, FREEDOM),
       formula: '(Liquid assets + investments) × passive income rate ÷ yearly expenses',
-      working: freedom === null ? null : `${amount(s.investable)} × ${Number((profile.passiveIncomeRate * 100).toFixed(2))}% ÷ ${amount(outgoings * 12)}`,
+      working: freedom === null ? null : `${money(s.investable)} × ${rate(profile.passiveIncomeRate)} ÷ ${money(outgoings * 12)}`,
       grades: risingGrades(FREEDOM, 'percent'),
       question: 'How much of your monthly expenses could your investments pay for today?',
       advice: freedom === null ? 'Add your monthly expenses to see this.' : 'At 100%, your investments could cover your monthly expenses.',

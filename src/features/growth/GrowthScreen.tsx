@@ -4,7 +4,7 @@ import type { Records } from '../../data/db'
 import { type Growth, projectGrowth } from '../../domain/growth'
 import type { Profile } from '../../domain/types'
 import { money, rate } from '../../format'
-import { InfoPopup } from '../../InfoPopup'
+import { Explanation, InfoPopup } from '../../InfoPopup'
 import { card, primaryButton } from '../../ui'
 import { GrowthChart } from './GrowthChart'
 
@@ -112,7 +112,7 @@ function Part({ line, label, value }: { line?: string; label: string; value: num
 }
 
 function Method({ growth, profile }: { growth: Growth; profile: Profile }) {
-  const parts = [
+  const parts: [string, string][] = [
     ['What’s included', 'Assets you count towards retirement. Loans aren’t taken off here.'],
     ['Contributions', growth.retired
       ? 'None, because you’ve reached your retirement age.'
@@ -120,16 +120,7 @@ function Method({ growth, profile }: { growth: Growth; profile: Profile }) {
     ['Returns', 'Each year’s return is added and then earns returns too. You can change each rate in Assets.'],
     ['Today’s money', `Prices are assumed to rise ${rate(profile.inflationRate)} a year, so the same amount buys less later.`],
   ]
-  return (
-    <dl>
-      {parts.map(([term, text]) => (
-        <div key={term} className="mt-4">
-          <dt className="font-semibold">{term}</dt>
-          <dd>{text}</dd>
-        </div>
-      ))}
-    </dl>
-  )
+  return <Explanation parts={parts} />
 }
 
 function Investments({ growth }: { growth: Growth }) {

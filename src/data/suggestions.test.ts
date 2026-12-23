@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { parseDate, parseRate } from '../forms/parse'
+import { parseDate } from '../domain/dates'
+import { parseRate } from '../forms/parse'
 import { type Suggestion, suggestions } from './suggestions'
 
 const all: Suggestion[] = Object.values(suggestions)

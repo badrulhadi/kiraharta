@@ -9,7 +9,7 @@ const profile = includeInstalments(sample, loans, on)
 const plan = savedPlan(profile, assets, loans, on)
 const gap = (change: Partial<Scenario>) => projectScenario({ ...plan, ...change }, profile, assets, loans, on).gap
 
-it('matches the dashboard until something changes', () => {
+it('matches the Overview until something changes', () => {
   expect(projectScenario(plan, profile, assets, loans, on)).toEqual(projectRetirement(profile, assets, loans, on))
   expect(plan.extraReturn).toBe(0.055)
 })

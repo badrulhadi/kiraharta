@@ -4,7 +4,7 @@ import { dangerButton, plainButton, primaryButton } from '../ui'
 import { lockPage } from './lockPage'
 
 /** Runs a save or delete, then closes the dialog, or reports the failure. */
-export type Attempt = (action: () => Promise<unknown>) => Promise<void>
+type Attempt = (action: () => Promise<unknown>) => Promise<void>
 
 interface Props {
   title: string

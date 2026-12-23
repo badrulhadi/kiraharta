@@ -21,6 +21,20 @@ interface Props extends Info {
   children: ReactNode
 }
 
+/** Headed paragraphs for a pop-up's `details`. */
+export function Explanation({ parts }: { parts: [heading: string, text: string][] }) {
+  return (
+    <dl>
+      {parts.map(([heading, text]) => (
+        <div key={heading} className="mt-4">
+          <dt className="font-semibold">{heading}</dt>
+          <dd>{text}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 /** A button that opens a short explanation. The browser closes it on Esc or a tap outside. */
 export function InfoPopup({ title, text, note, link, details, label, className, children }: Props) {
   const id = useId()
