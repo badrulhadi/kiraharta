@@ -116,6 +116,7 @@ Suggested returns and loan rates for all presets come from `suggestions.ts`. A p
 
 ### Profile (`features/profile`)
 
+- The nickname identifies the profile. It isn't shown elsewhere while there is only one.
 - Personal details, salaries, monthly expenses, EPF rates and retirement assumptions.
 - Expenses must be at least the current loan instalments.
 - Unsaved edits survive switching screens, but not closing the page.
@@ -132,7 +133,8 @@ A what-if screen with sliders and ways to close the retirement gap. It is hidden
 - Assets and loans are added and edited in a dialog, which sits at the bottom of the screen on phones. The page behind it can't scroll.
 - All problems show at once, next to their fields. If saving fails, the form stays open and says so.
 - Deleting asks first and can't be undone.
-- Closing the form, including with Back, drops what was typed without asking.
+- **Back closes the form and stays on the same screen.** While a form is open it has its own entry in the browser's history (`formHistory.ts`).
+- Back and Esc ask before dropping changes. Pressing again closes the form. Cancel and the X close it straight away.
 
 ## 4. Data
 
@@ -223,6 +225,7 @@ Wealth for your age, as the lowest multiple of yearly salary for each grade:
 | 41 to 50 | 5 | 9 | 12 |
 | 51 and over | 7 | 12 | 15 |
 
+- The number shown is rounded, but never into a different grade. 5.96 months shows as 5.9, not 6 (`roundWithinGrade`).
 - A score that can't be worked out, such as a ratio with no salary, shows "No score".
 - Accessible wealth stops at Strong because holding more cash isn't always better. It has three bars instead of four.
 - The grades are general guides from the original spreadsheet, not official limits.
@@ -326,7 +329,6 @@ On Android, the app shares its data with the browser that installed it. On iPhon
 
 ## 11. Known limits
 
-- **Grades use exact values, but the screen rounds them.** 5.96 months shows as "6 months" and scores Fair.
 - **Cars and property are recognised by name.** "Myvi" isn't, and records saved or restored with other settings keep them until they are edited.
 - **Projections are simple.** Salary, contributions and returns never change, and a full year of contributions is added even late in the year.
 - **EPF contributions use the profile's rates** on the whole salary. The employer rate isn't adjusted when salary passes RM 5,000.
@@ -334,8 +336,6 @@ On Android, the app shares its data with the browser that installed it. On iPhon
 - **Dates are read when a screen opens,** so a page left open overnight shows the day before.
 - **Names already saved aren't translated.** A preset saved as "Car" stays "Car" in Malay.
 - **The installed app's description and the page description for search engines are in English only.**
-- **Back closes an open form** and drops what was typed, instead of only closing the form.
-- **The nickname is saved but not shown anywhere.**
 
 ## 12. Open decisions
 

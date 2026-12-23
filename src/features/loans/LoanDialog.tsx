@@ -16,7 +16,7 @@ export function LoanDialog({ loan, onClose }: { loan: Loan | null; onClose: () =
     resolver: zodResolver(loanSchema),
     defaultValues: loan ? toLoanForm(loan) : emptyLoan,
   })
-  const { errors } = formState
+  const { errors, isDirty } = formState
   const values = watch()
   const today = new Date()
   const preview = loanSchema.safeParse(values)
@@ -28,6 +28,7 @@ export function LoanDialog({ loan, onClose }: { loan: Loan | null; onClose: () =
       submitLabel={loan ? t('Save', 'Simpan') : t('Add loan', 'Tambah pinjaman')}
       existing={loan ? { name: loan.name, remove: () => deleteLoan(loan.id) } : undefined}
       onClose={onClose}
+      dirty={isDirty}
       onSubmit={(attempt) =>
         handleSubmit((data) =>
           attempt(() => saveLoan({ id: loan?.id ?? newId(), profileId: loan?.profileId ?? PROFILE_ID, ...data })),
@@ -41,7 +42,7 @@ export function LoanDialog({ loan, onClose }: { loan: Loan | null; onClose: () =
           onPick={(preset) => {
             // Focus first: reset forgets the inputs until the next render.
             setFocus('principal')
-            reset({ ...preset, principal: getValues('principal'), startDate: getValues('startDate') })
+            reset({ ...preset, principal: getValues('principal'), startDate: getValues('startDate') }, { keepDefaultValues: true })
           }}
         />
       )}

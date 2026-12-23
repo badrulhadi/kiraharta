@@ -103,6 +103,14 @@ describe('score explanations', () => {
     expect(ranges('income', { ...summary, age: 45 })[0]).toBe('Excellent: 12x or more')
     expect(metric('income', { ...summary, age: 45 }).gradesFor).toBe('ages 41 to 50')
   })
+  it('never shows a number from a different grade', () => {
+    const runway = (months: number) => metric('liquidity', { ...summary, liquidAssets: months * 2000, instalments: 0 })
+    expect([5.96, 6, 6.04, 11.97, 4].map((m) => runway(m).shown)).toEqual([5.9, 6, 6, 11.9, 4])
+    const debt = (percent: number) => metric('debt', { ...summary, assets: 100, liabilities: percent })
+    expect([39.6, 40, 70, 70.2, 14.8, 50.4].map((p) => debt(p).shown)).toEqual([0.39, 0.4, 0.7, 0.71, 0.14, 0.5])
+    // What is shown, graded again, gives the same grade.
+    for (let p = 0; p <= 100; p += 0.1) expect(debt(debt(p).shown! * 100).level, `${p}%`).toBe(debt(p).level)
+  })
   it('scores the edges of falling scales as listed', () => {
     const debt = (liabilities: number) => metric('debt', { ...summary, assets: 100, liabilities }).level
     expect([14, 15, 39, 40, 70, 71].map(debt)).toEqual(['Excellent', 'Strong', 'Strong', 'Fair', 'Fair', 'Weak'])

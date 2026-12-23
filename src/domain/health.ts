@@ -25,6 +25,8 @@ export interface Metric {
   question: string
   /** Null when the ratio has no meaning, such as no income entered. */
   value: number | null
+  /** The value rounded for display, without crossing into another grade. */
+  shown: number | null
   unit: 'months' | 'percent' | 'times'
   level: Level | null
   advice: string
@@ -41,19 +43,30 @@ export interface Metric {
 type Limits = readonly [number, number, number]
 type Unit = Metric['unit']
 
-const divide = (a: number, b: number) => (b > 0 ? a / b : null)
+// Trimmed, because a result like 0.45000000000000007 would land past a 45% limit.
+const divide = (a: number, b: number) => (b > 0 ? Number((a / b).toFixed(9)) : null)
 
 /** Higher is better: each limit is the lowest value of the next level. */
-function rising(value: number | null, [fair, strong, excellent]: Limits): Level | null {
-  if (value === null) return null
-  return value >= excellent ? 'Excellent' : value >= strong ? 'Strong' : value >= fair ? 'Fair' : 'Weak'
-}
+const rising = ([fair, strong, excellent]: Limits) => (value: number): Level =>
+  value >= excellent ? 'Excellent' : value >= strong ? 'Strong' : value >= fair ? 'Fair' : 'Weak'
 
 /** Lower is better: above the first limit is Weak, and the others are the lowest Fair and Strong values. */
-function falling(value: number | null, [weak, fair, strong]: Limits): Level | null {
+const falling = ([weak, fair, strong]: Limits) => (value: number): Level =>
+  value > weak ? 'Weak' : value >= fair ? 'Fair' : value >= strong ? 'Strong' : 'Excellent'
+
+/** 5.96 months would round to 6, which is the next grade, so it shows 5.9. */
+function roundWithinGrade(value: number | null, unit: Unit, grade: (value: number) => Level | null): number | null {
   if (value === null) return null
-  return value > weak ? 'Weak' : value >= fair ? 'Fair' : value >= strong ? 'Strong' : 'Excellent'
+  const scale = unit !== 'percent' ? 10 : Math.abs(value) < 0.1 ? 1000 : 100
+  const rounded = Math.round(value * scale) / scale
+  if (grade(rounded) === grade(value)) return rounded
+  return (rounded > value ? Math.floor : Math.ceil)(value * scale) / scale
 }
+
+/** A metric's value, its level and how to show it, which always agree. */
+const score = (value: number | null, unit: Unit, grade: (value: number) => Level | null) => ({
+  unit, value, level: value === null ? null : grade(value), shown: roundWithinGrade(value, unit, grade),
+})
 
 const inUnit = (n: number, unit: Unit) =>
   unit === 'percent' ? `${Math.round(n * 100)}%` : unit === 'months' ? t(`${n} months`, `${n} bulan`) : `${n}x`
@@ -106,7 +119,7 @@ export function healthMetrics(profile: Profile, s: Summary): Metric[] {
 
   return [
     {
-      id: 'liquidity', group: 'Survival', name: t('Emergency runway', 'Dana kecemasan'), term: t('Liquidity Ratio', 'Nisbah Kecairan (Liquidity Ratio)'), unit: 'months', value: runway, level: rising(runway, RUNWAY),
+      id: 'liquidity', group: 'Survival', name: t('Emergency runway', 'Dana kecemasan'), term: t('Liquidity Ratio', 'Nisbah Kecairan (Liquidity Ratio)'), ...score(runway, 'months', rising(RUNWAY)),
       formula: t('Liquid assets ÷ monthly expenses', 'Aset cair ÷ perbelanjaan bulanan'),
       working: runway === null ? null : `${money(s.liquidAssets)} ÷ ${money(outgoings)}`,
       grades: risingGrades(RUNWAY, 'months'),
@@ -117,8 +130,8 @@ export function healthMetrics(profile: Profile, s: Summary): Metric[] {
         : t(`${money(Math.ceil(runwayGoal * outgoings - s.liquidAssets))} more in liquid savings gets you to ${runwayGoal} months.`, `Tambah ${money(Math.ceil(runwayGoal * outgoings - s.liquidAssets))} dalam simpanan cair untuk mencapai ${runwayGoal} bulan.`),
     },
     {
-      id: 'cash-share', group: 'Survival', name: t('Accessible wealth', 'Kekayaan mudah dicapai'), term: t('Liquid Asset to Net Worth Ratio', 'Nisbah Aset Cair kepada Nilai Bersih Kekayaan (Liquid Asset to Net Worth Ratio)'), unit: 'percent', value: cashShare,
-      level: cashShare === null ? null : cashShare > CASH.idle ? 'Fair' : rising(cashShare, [CASH.fair, CASH.strong, Infinity]),
+      id: 'cash-share', group: 'Survival', name: t('Accessible wealth', 'Kekayaan mudah dicapai'), term: t('Liquid Asset to Net Worth Ratio', 'Nisbah Aset Cair kepada Nilai Bersih Kekayaan (Liquid Asset to Net Worth Ratio)'),
+      ...score(cashShare, 'percent', (share) => (share > CASH.idle ? 'Fair' : rising([CASH.fair, CASH.strong, Infinity])(share))),
       formula: t('Liquid assets ÷ net worth', 'Aset cair ÷ nilai bersih kekayaan'),
       working: cashShare === null ? null : `${money(s.liquidAssets)} ÷ ${money(s.netWorth)}`,
       grades: [
@@ -133,8 +146,8 @@ export function healthMetrics(profile: Profile, s: Summary): Metric[] {
         : t(`The healthy range is ${inUnit(CASH.strong, 'percent')} to ${inUnit(CASH.idle, 'percent')}.`, `Julat yang sihat ialah ${inUnit(CASH.strong, 'percent')} hingga ${inUnit(CASH.idle, 'percent')}.`),
     },
     {
-      id: 'dsr', group: 'Flexibility', name: t('Loan burden', 'Beban pinjaman'), term: t('Debt Service Ratio (DSR)', 'Nisbah Khidmat Hutang (Debt Service Ratio, DSR)'), unit: 'percent', value: dsr,
-      level: falling(dsr, LOAN_BURDEN),
+      id: 'dsr', group: 'Flexibility', name: t('Loan burden', 'Beban pinjaman'), term: t('Debt Service Ratio (DSR)', 'Nisbah Khidmat Hutang (Debt Service Ratio, DSR)'),
+      ...score(dsr, 'percent', falling(LOAN_BURDEN)),
       formula: t('Monthly loan instalments ÷ net salary', 'Ansuran pinjaman bulanan ÷ gaji bersih'),
       working: dsr === null ? null : `${money(s.instalments)} ÷ ${money(profile.netSalary)}`,
       grades: fallingGrades(LOAN_BURDEN, 'percent'),
@@ -145,8 +158,8 @@ export function healthMetrics(profile: Profile, s: Summary): Metric[] {
         : t(`Below ${inUnit(healthyBurden, 'percent')} is healthy.`, `Bawah ${inUnit(healthyBurden, 'percent')} adalah sihat.`),
     },
     {
-      id: 'debt', group: 'Flexibility', name: t('Debt against assets', 'Hutang berbanding aset'), term: t('Debt to Asset Ratio (Solvency)', 'Nisbah Hutang kepada Aset (Debt to Asset Ratio, Solvency)'), unit: 'percent', value: debt,
-      level: falling(debt, DEBT),
+      id: 'debt', group: 'Flexibility', name: t('Debt against assets', 'Hutang berbanding aset'), term: t('Debt to Asset Ratio (Solvency)', 'Nisbah Hutang kepada Aset (Debt to Asset Ratio, Solvency)'),
+      ...score(debt, 'percent', falling(DEBT)),
       formula: t('Total owed ÷ total assets', 'Jumlah hutang ÷ jumlah aset'),
       working: debt === null ? null : `${money(s.liabilities)} ÷ ${money(s.assets)}`,
       grades: fallingGrades(DEBT, 'percent'),
@@ -154,7 +167,7 @@ export function healthMetrics(profile: Profile, s: Summary): Metric[] {
       advice: debt === null ? t('Add an asset to see this.', 'Tambah aset untuk melihat ini.') : t(`Below ${inUnit(DEBT[1], 'percent')} is healthy. Below ${inUnit(DEBT[2], 'percent')} is excellent.`, `Bawah ${inUnit(DEBT[1], 'percent')} adalah sihat. Bawah ${inUnit(DEBT[2], 'percent')} adalah cemerlang.`),
     },
     {
-      id: 'income', group: 'Wealth', name: t('Wealth for your age', 'Kekayaan ikut umur'), term: t('Net Worth to Income Ratio', 'Nisbah Nilai Bersih Kekayaan kepada Pendapatan (Net Worth to Income Ratio)'), unit: 'times', value: income, level: rising(income, limits),
+      id: 'income', group: 'Wealth', name: t('Wealth for your age', 'Kekayaan ikut umur'), term: t('Net Worth to Income Ratio', 'Nisbah Nilai Bersih Kekayaan kepada Pendapatan (Net Worth to Income Ratio)'), ...score(income, 'times', rising(limits)),
       formula: t('Net worth ÷ yearly gross salary', 'Nilai bersih kekayaan ÷ gaji kasar setahun'),
       working: income === null ? null : `${money(s.netWorth)} ÷ ${money(profile.grossSalary * 12)}`,
       grades: risingGrades(limits, 'times'),
@@ -166,7 +179,7 @@ export function healthMetrics(profile: Profile, s: Summary): Metric[] {
         : t(`The next level for your age starts at ${nextIncome}x your yearly salary.`, `Tahap seterusnya untuk umur anda bermula pada ${nextIncome}x gaji setahun.`),
     },
     {
-      id: 'freedom', group: 'Wealth', name: t('Financial independence', 'Kebebasan kewangan'), term: t('Financial Independence Ratio', 'Nisbah Kebebasan Kewangan (Financial Independence Ratio)'), unit: 'percent', value: freedom, level: rising(freedom, FREEDOM),
+      id: 'freedom', group: 'Wealth', name: t('Financial independence', 'Kebebasan kewangan'), term: t('Financial Independence Ratio', 'Nisbah Kebebasan Kewangan (Financial Independence Ratio)'), ...score(freedom, 'percent', rising(FREEDOM)),
       formula: t('(Liquid assets + investments) × passive income rate ÷ yearly expenses', '(Aset cair + pelaburan) × kadar pendapatan pasif ÷ perbelanjaan setahun'),
       working: freedom === null ? null : `${money(s.investable)} × ${rate(profile.passiveIncomeRate)} ÷ ${money(outgoings * 12)}`,
       grades: risingGrades(FREEDOM, 'percent'),

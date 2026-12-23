@@ -16,7 +16,7 @@ export function AssetDialog({ asset, profile, onClose }: { asset: Asset | null; 
     resolver: zodResolver(assetSchema),
     defaultValues: asset ? toForm(asset) : emptyForm,
   })
-  const { errors } = formState
+  const { errors, isDirty } = formState
   const [name, investment, fromSalary] = watch(['name', 'investment', 'fromSalary'])
   const epf = isEpf(name)
   const locked = isCarOrProperty(name)
@@ -32,6 +32,7 @@ export function AssetDialog({ asset, profile, onClose }: { asset: Asset | null; 
       submitLabel={asset ? t('Save', 'Simpan') : t('Add asset', 'Tambah aset')}
       existing={asset ? { name: asset.name, remove: () => deleteAsset(asset.id) } : undefined}
       onClose={onClose}
+      dirty={isDirty}
       onSubmit={(attempt) =>
         handleSubmit((values) =>
           attempt(() => saveAsset({ id: asset?.id ?? newId(), profileId: asset?.profileId ?? PROFILE_ID, ...values })),
@@ -45,7 +46,7 @@ export function AssetDialog({ asset, profile, onClose }: { asset: Asset | null; 
           onPick={(preset) => {
             // Focus first: reset forgets the inputs until the next render.
             setFocus('balance')
-            reset({ ...preset, balance: getValues('balance') })
+            reset({ ...preset, balance: getValues('balance') }, { keepDefaultValues: true })
           }}
         />
       )}

@@ -12,13 +12,12 @@ const looks = {
   Excellent: { icon: Crown, text: 'text-good', fill: 'bg-good' },
 } satisfies Record<Level, object>
 
-function show({ value, unit }: Metric) {
-  if (value === null) return t('No score', 'Tiada skor')
-  if (unit === 'percent') return percent(value)
-  const rounded = Number(value.toFixed(1)) // 4, not 4.0
+function show({ shown, unit }: Metric) {
+  if (shown === null) return t('No score', 'Tiada skor')
+  if (unit === 'percent') return percent(shown)
   return unit === 'months'
-    ? t(`${rounded} ${rounded === 1 ? 'month' : 'months'}`, `${rounded} bulan`)
-    : t(`${rounded}x salary`, `${rounded}x gaji`)
+    ? t(`${shown} ${shown === 1 ? 'month' : 'months'}`, `${shown} bulan`)
+    : t(`${shown}x salary`, `${shown}x gaji`)
 }
 
 export function Health({ metrics }: { metrics: Metric[] }) {

@@ -65,7 +65,7 @@ Every text the user sees must be in both languages, side by side: `t('English', 
 
 Each form has a `*Form.ts` file with a zod schema that transforms text fields into a domain record, plus defaults and presets. Problems are reported inside the transform so that all of them show at once. `forms/parse.ts` parses amounts and rates, and `domain/dates.ts` handles dates. Give ringgit fields the `amount` prop, which adds commas while typing.
 
-`FormDialog` calls `onClose` directly instead of listening for the dialog's `close` event, which can arrive late and swallow the next click.
+An open `FormDialog` has its own browser history entry (`formHistory.ts`), so Back closes the form, not the screen. Pass it `dirty`, so Back and Esc can ask before dropping changes. It calls `onClose` directly instead of listening for the dialog's `close` event, which can arrive late and swallow the next click.
 
 Unsaved profile edits live in a ref in `App.tsx`, so switching screens keeps them. Anything that replaces all records must also clear that draft (`onReplaced` in `ProfileScreen.tsx`).
 
