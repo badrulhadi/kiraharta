@@ -71,6 +71,8 @@
   body { @apply bg-page font-sans text-ink antialiased; }
   h1, h2, h3 { text-wrap: balance; }
   :focus-visible { outline: 2px solid var(--own); outline-offset: 2px; }
+  /* Safari on iPhone otherwise makes date fields wider than their container. */
+  input[type='date'] { appearance: none; }
   summary::-webkit-details-marker { display: none; }
 }
 

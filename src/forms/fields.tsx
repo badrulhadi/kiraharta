@@ -24,7 +24,7 @@ export function Field({ label, hint, error, info, ...input }: InputProps & { inf
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={`${id}-note`}
-        className="mt-1.5 block min-h-11 w-full rounded-lg border border-axis bg-card px-3 text-base aria-invalid:border-danger"
+        className="mt-1.5 block min-h-11 w-full min-w-0 rounded-lg border border-axis bg-card px-3 py-2 text-base aria-invalid:border-danger"
       />
       <p id={`${id}-note`} className={`mt-1 text-sm empty:hidden ${error ? 'text-danger-ink' : 'text-muted'}`}>{error ?? hint}</p>
     </div>

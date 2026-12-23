@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { dangerButton, plainButton, primaryButton } from '../ui'
+import { lockPage } from './lockPage'
 
 /** Runs a save or delete, then closes the dialog, or reports the failure. */
 export type Attempt = (action: () => Promise<unknown>) => Promise<void>
@@ -22,7 +23,10 @@ export function FormDialog({ title, submitLabel, onSubmit, onClose, existing, ch
   const [failure, setFailure] = useState('')
 
   useEffect(() => {
+    // Locked first, because opening moves focus and can scroll the page.
+    const unlock = lockPage()
     if (!dialog.current?.open) dialog.current?.showModal()
+    return unlock
   }, [])
 
   // Closing the element first lets the browser return focus to the button that opened it.
@@ -49,7 +53,7 @@ export function FormDialog({ title, submitLabel, onSubmit, onClose, existing, ch
         event.preventDefault()
         close()
       }}
-      className="mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-none rounded-t-2xl bg-card text-ink backdrop:bg-black/50 sm:my-auto sm:max-w-lg sm:rounded-2xl"
+      className="mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-none touch-pan-y touch-pinch-zoom overflow-x-hidden overscroll-contain rounded-t-2xl bg-card text-ink backdrop:bg-black/50 sm:my-auto sm:max-w-lg sm:rounded-2xl"
     >
       <form
         noValidate
