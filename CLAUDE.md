@@ -29,7 +29,7 @@ Dependencies point one way: `features` → `forms` / `data` → `domain`.
 
 - **`src/domain`**: pure calculations with no React or storage. Functions take the date as an argument, never reading the clock, so tests are repeatable.
 - **`src/data/db.ts`**: the only module that knows storage is Dexie (IndexedDB), so it can be replaced for a mobile app. Screens read through `useRecords()`, which returns `undefined` while loading and `null` when the browser blocks storage. `App.tsx` handles both and passes `records` down.
-- **`src/features/*`**: one folder per screen. There is no router: `App.tsx` holds the current screen, and `go(screen, section?)` switches and scrolls.
+- **`src/features/*`**: one folder per screen. There is no router: `App.tsx` holds the current screen, and `go(screen)` switches and scrolls to the top.
 
 ### Data rules
 
@@ -46,7 +46,7 @@ Dependencies point one way: `features` → `forms` / `data` → `domain`.
 - `finance.ts` holds balances and the retirement projection. `health.ts` turns a `Summary` into six metrics on one scale: Weak, Fair, Strong, Excellent. A metric without meaning, such as a ratio with no income, has a `null` value or level instead of a misleading score.
 - `whatIf.ts` treats extra savings as one more investment and calls `projectRetirement`, so the Retirement screen and dashboard can't disagree. What-if changes are never saved.
 - `data/sample.ts` holds the spreadsheet's first profile, for tests only. The "matches the spreadsheet" tests protect parity with it.
-- Two differences from the spreadsheet are deliberate: the emergency runway counts loan instalments, and liquid assets above 65% of net worth score Fair.
+- Three differences from the spreadsheet are deliberate: the emergency runway counts loan instalments, liquid assets above 65% of net worth score Fair, and new profiles start with a 4% passive income rate, not 4.5%. `sample.ts` keeps 4.5% for the parity tests.
 
 ### Forms
 
@@ -66,6 +66,8 @@ The `lg` breakpoint switches between bottom tabs and the sidebar. On phones the 
 
 ## Product decisions
 
+- Every screen says that data stays in this browser (`App.tsx`). Before adding anything that sends data out, such as analytics or error reporting, ask the user and correct that note.
+- No backup reminder on the dashboard. The user removed it. The last backup date shows in Profile.
 - Leave out cash flow tracking, net worth history and growth charts. The user removed them.
 - The dashboard is for financial health, net worth, assets, liabilities and projected retirement.
 - Keep the colour blend subtle: strong only on net worth, faint elsewhere.

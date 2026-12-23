@@ -11,6 +11,22 @@ import { emptyProfile, type ProfileForm, profileSchema, toProfileForm } from './
 /** Edits not yet saved. The app holds them so switching screens doesn't lose them. */
 export type ProfileDraft = RefObject<ProfileForm | null>
 
+/** Why each default was chosen. The inflation figures and EPF guidance date, so check them yearly. */
+const why = {
+  retirementAge: {
+    title: 'Why 55?',
+    text: 'You can withdraw all your EPF savings at 55. Most employers must let you work until 60, so enter a later age if you plan to.',
+  },
+  inflationRate: {
+    title: 'Why 2.5%?',
+    text: 'Prices in Malaysia rose about 2% a year over the ten years to 2024, and 2.9% a year since 1960. 2.5% is in between.',
+  },
+  passiveIncomeRate: {
+    title: 'Why 4%?',
+    text: 'EPF’s spending guide suggests 4%, and it suits savings mostly in EPF or ASB. Try 3.5% for a mix of a few investment instruments. A higher rate makes your results look better, but your money may run out sooner.',
+  },
+}
+
 export function ProfileScreen({ records, draft }: { records: Records; draft: ProfileDraft }) {
   const { profile } = records
   /** Goes up when all records are replaced or cleared, so the form reloads. */
@@ -68,9 +84,9 @@ export function ProfileScreen({ records, draft }: { records: Records; draft: Pro
           <Field label="Employer contribution (%)" hint="Usually 13%, or 12% if you earn over RM 5,000." {...number} {...field('employerEpfRate')} />
         </Section>
         <Section title="Retirement">
-          <Field label="Retirement age" inputMode="numeric" {...field('retirementAge')} />
-          <Field label="Inflation a year (%)" hint="How fast you expect living costs to rise." {...number} {...field('inflationRate')} />
-          <Field label="Passive income rate (%)" hint="Yearly income from your investments. A higher rate makes results look better." {...number} {...field('passiveIncomeRate')} />
+          <Field label="Retirement age" hint="When you plan to stop working." info={why.retirementAge} inputMode="numeric" {...field('retirementAge')} />
+          <Field label="Inflation a year (%)" hint="How fast you expect living costs to rise." info={why.inflationRate} {...number} {...field('inflationRate')} />
+          <Field label="Passive income rate (%)" hint="Yearly income you’d take from your investments." info={why.passiveIncomeRate} {...number} {...field('passiveIncomeRate')} />
         </Section>
         <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-5">
           <button type="submit" className={primaryButton}>Save profile</button>

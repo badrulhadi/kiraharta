@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
-import { lastBackup } from '../../data/backup'
 import type { Records } from '../../data/db'
-import { loanBalance, monthsBetween, projectRetirement, summarise } from '../../domain/finance'
+import { loanBalance, projectRetirement, summarise } from '../../domain/finance'
 import { healthMetrics } from '../../domain/health'
 import { card, primaryButton } from '../../ui'
 import { Health } from './Health'
@@ -10,25 +9,18 @@ import { RetirementGap } from './RetirementGap'
 
 type Destination = 'Assets' | 'Profile'
 
-export function Dashboard({ records, onGo }: { records: Records; onGo: (screen: Destination, section?: string) => void }) {
+export function Dashboard({ records, onGo }: { records: Records; onGo: (screen: Destination) => void }) {
   const today = useMemo(() => new Date(), [])
   const { profile, assets, loans } = records
   const summary = summarise(profile, assets, loans, today)
-  const backup = lastBackup()
-  const backupDue = assets.length + loans.length > 0 && (!backup || monthsBetween(backup, today) >= 1)
 
   return (
     <>
-      {assets.length === 0 ? (
-        <Notice text="Add your first asset to see your net worth." action="Go to Assets" onAction={() => onGo('Assets')} />
-      ) : (
-        profile && backupDue && (
-          <Notice
-            text={backup ? 'Your last backup is over a month old.' : 'You haven’t backed up yet. Your data exists only in this browser.'}
-            action="Go to backup"
-            onAction={() => onGo('Profile', 'backup')}
-          />
-        )
+      {assets.length === 0 && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent-soft p-4 text-accent-ink xl:mb-5">
+          <p>Add your first asset to see your net worth.</p>
+          <button type="button" className={primaryButton} onClick={() => onGo('Assets')}>Go to Assets</button>
+        </div>
       )}
       <div className="grid gap-4 xl:grid-cols-[1.65fr_1fr] xl:gap-5">
         <Position
@@ -50,14 +42,5 @@ export function Dashboard({ records, onGo }: { records: Records; onGo: (screen: 
         )}
       </div>
     </>
-  )
-}
-
-function Notice({ text, action, onAction }: { text: string; action: string; onAction: () => void }) {
-  return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent-soft p-4 text-accent-ink xl:mb-5">
-      <p>{text}</p>
-      <button type="button" className={primaryButton} onClick={onAction}>{action}</button>
-    </div>
   )
 }

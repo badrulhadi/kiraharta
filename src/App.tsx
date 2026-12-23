@@ -1,10 +1,11 @@
-import { Landmark, LayoutDashboard, Sunrise, UserRound, WalletCards } from 'lucide-react'
+import { Landmark, LayoutDashboard, LockKeyhole, Sunrise, UserRound, WalletCards } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useRecords } from './data/db'
 import { AssetsScreen } from './features/assets/AssetsScreen'
 import { LoansScreen } from './features/loans/LoansScreen'
 import { type ProfileDraft, ProfileScreen } from './features/profile/ProfileScreen'
 import { RetirementScreen } from './features/retirement/RetirementScreen'
+import { InfoPopup } from './InfoPopup'
 import { ThemeSwitch } from './ThemeSwitch'
 import { Dashboard } from './features/dashboard/Dashboard'
 
@@ -23,14 +24,10 @@ export function App() {
   const records = useRecords()
   const profileDraft: ProfileDraft = useRef(null)
 
-  const go = (next: Screen, section?: string) => {
+  const go = (next: Screen) => {
     setScreen(next)
     // Waits for the new screen to render.
-    requestAnimationFrame(() => {
-      const target = section && document.getElementById(section)
-      if (target) target.scrollIntoView({ block: 'center' })
-      else scrollTo(0, 0)
-    })
+    requestAnimationFrame(() => scrollTo(0, 0))
   }
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[13.5rem_1fr]">
@@ -56,7 +53,7 @@ export function App() {
         </ul>
       </nav>
       <main className="mx-auto w-full max-w-6xl min-w-0 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:py-9">
-        <header className="mb-5 flex items-center justify-between gap-4">
+        <header className="flex items-center justify-between gap-4">
           <div>
             {/* The sidebar shows the name on large screens. */}
             <p className="font-bold tracking-tight text-accent-ink lg:hidden">Kira Harta</p>
@@ -64,6 +61,14 @@ export function App() {
           </div>
           <ThemeSwitch />
         </header>
+        <InfoPopup
+          title="Your data stays with you"
+          text="Kira Harta has no account and no server for your data. What you enter is saved only in this browser and isn’t sent to anyone. Anyone who can use this browser can see it, and clearing the browser’s data deletes it, so keep a backup."
+          className="mb-2 flex min-h-11 items-center gap-2 text-left text-sm text-muted hover:text-ink"
+        >
+          <LockKeyhole aria-hidden size={16} className="shrink-0 text-accent-ink" />
+          <span className="underline decoration-line underline-offset-4">Private: your data stays in this browser</span>
+        </InfoPopup>
         {records === null ? (
           <p role="alert">Your browser is blocking storage for this site, so nothing can be loaded or saved. Private browsing is a common cause.</p>
         ) : records === undefined ? null : screen === 'Dashboard' ? (

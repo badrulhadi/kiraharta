@@ -99,6 +99,6 @@ export function downloadBackup(records: Records) {
   try {
     localStorage.setItem(KEY, dateText(today))
   } catch {
-    // Only the reminder is lost.
+    // Only the last backup date is lost.
   }
 }

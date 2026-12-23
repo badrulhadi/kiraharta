@@ -35,7 +35,6 @@ export function AssetsScreen({ assets, profile }: { assets: Asset[]; profile: Pr
           <Group title="Non-liquid" hint="Locked away, or slow to sell" assets={sorted.filter((a) => !a.liquid)} profile={profile} onEdit={setEditing} />
         </div>
       )}
-      <p className="mt-5 text-sm text-muted">Saved in this browser only. You can back up from Profile.</p>
 
       {editing && (
         <AssetDialog asset={editing === 'new' ? null : editing} profile={profile} onClose={() => setEditing(null)} />

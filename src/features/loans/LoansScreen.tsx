@@ -66,7 +66,6 @@ export function LoansScreen({ loans }: { loans: Loan[] }) {
       <p className="mt-5 max-w-prose text-sm text-muted">
         Balances are estimates that assume every instalment was paid on time. Flat-rate balances include interest not yet due, so settling early may cost less.
       </p>
-      <p className="mt-2 max-w-prose text-sm text-muted">Saved in this browser only. You can back up from Profile.</p>
 
       {editing && <LoanDialog loan={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
     </>

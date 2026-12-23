@@ -41,7 +41,7 @@ export type ProfileForm = z.input<typeof profileSchema>
 /** Rates and retirement age start from the original spreadsheet's values. */
 export const emptyProfile: ProfileForm = {
   name: '', birthYear: '', grossSalary: '', netSalary: '', employeeEpfRate: '11', employerEpfRate: '13',
-  monthlyExpenses: '', retirementAge: '55', inflationRate: '2.5', passiveIncomeRate: '4.5',
+  monthlyExpenses: '', retirementAge: '55', inflationRate: '2.5', passiveIncomeRate: '4',
 }
 
 export const toProfileForm = (p: Profile): ProfileForm => ({
