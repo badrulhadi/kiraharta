@@ -1,7 +1,7 @@
 import { ChevronRight, Circle, CircleCheck } from 'lucide-react'
 import { useState } from 'react'
-import type { Records } from '../../data/db'
-import { hasNoLoans, saveNoLoans } from '../../data/guide'
+import { isEmpty, type Records } from '../../data/db'
+import { readLocal, saveLocal } from '../../data/local'
 import { card } from '../../ui'
 
 type Destination = 'Assets' | 'Loans' | 'Profile'
@@ -15,13 +15,12 @@ export function GetStarted({ records, onGo, onHide }: {
   onHide: () => void
 }) {
   const { profile, assets, loans } = records
-  const [noLoans, setNoLoans] = useState(hasNoLoans)
+  const [noLoans, setNoLoans] = useState(() => readLocal('no-loans') !== null)
   const steps: { screen: Destination; title: string; text: string; done: boolean }[] = [
     { screen: 'Assets', title: 'Add what you own', text: 'EPF, ASB, savings, house or car', done: assets.length > 0 },
     { screen: 'Loans', title: 'Add what you owe', text: 'PTPTN, car or home loan', done: loans.length > 0 || noLoans },
     { screen: 'Profile', title: 'Set up your profile', text: 'Age, salary and expenses, for your health scores and retirement', done: profile !== null },
   ]
-  const isNew = steps.every((step) => step.screen === 'Loans' ? loans.length === 0 : !step.done)
 
   return (
     <section aria-labelledby="get-started" className={`${card} mb-4 xl:mb-5`}>
@@ -50,7 +49,7 @@ export function GetStarted({ records, onGo, onHide }: {
                 type="button"
                 className={`${link} -mt-2 mb-1 ml-[2.125rem] text-sm`}
                 onClick={() => {
-                  saveNoLoans()
+                  saveLocal('no-loans', 'yes')
                   setNoLoans(true)
                 }}
               >
@@ -61,7 +60,7 @@ export function GetStarted({ records, onGo, onHide }: {
         ))}
       </ol>
       <div className="flex flex-wrap items-center justify-between gap-x-6 border-t border-line pt-2 text-sm">
-        {isNew && (
+        {isEmpty(records) && (
           <p className="flex flex-wrap items-center gap-x-1.5 text-muted">
             Used Kira Harta before?
             <button type="button" className={link} onClick={() => onGo('Profile', 'backup')}>Restore a backup</button>

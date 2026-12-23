@@ -35,6 +35,12 @@ It is a responsive web app for one person, in English and ringgit. It has no acc
 
 There is no router. `useScreen.ts` holds the current screen and ties it to the browser's history. Back returns to Overview from any other screen, then leaves the app. Tabs are at the bottom on phones and in a sidebar from 64rem wide. The logo and name are in the header on phones and in the sidebar on larger screens.
 
+Every screen also has:
+
+- **The dark mode switch.** The app follows the device until the user chooses, then remembers that choice. Clearing all data keeps it.
+- **"Private: your data stays in this browser",** which opens an explanation.
+- **A message instead of the content** when the browser blocks storage, which private browsing can cause.
+
 ### Overview (`features/overview`)
 
 - Net worth, total assets and total liabilities. The last two open to list each item, largest first. Their bars share one scale.
@@ -61,12 +67,28 @@ There is no router. `useScreen.ts` holds the current screen and ties it to the b
 - **Cars and property**, recognised by name, ask for a market value. Liquid and Count towards retirement are switched off and locked. Names such as "House deposit" or "Property fund" are treated as savings (`isCarOrProperty`).
 - Return and contribution are asked only for investments.
 
+| Preset | Liquid | Counts towards retirement | Contribution |
+|---|---|---|---|
+| EPF | No | Yes | From salary |
+| ASB, Tabung Haji, Bank, Investment | Yes | Yes | RM 0 |
+| Gold | Yes | No | Not asked |
+| Property, Car | No, locked | No, locked | Not asked |
+
 ### Loans (`features/loans`)
 
 - Total owed and monthly instalments, then each loan with its balance, end date and progress.
-- Presets: PTPTN, Car loan, Home loan and Personal loan.
+- Presets are in the table below. Picking one keeps an amount and start date already typed.
 - The form previews the instalment and balance once every field is valid.
 - Paid-off loans stay listed but don't count towards any total.
+
+| Preset | Method | Length |
+|---|---|---|
+| PTPTN | Flat | 15 years |
+| Car loan | Flat | 7 years |
+| Home loan | Reducing | 30 years |
+| Personal loan | Flat | Not filled in |
+
+Suggested returns and loan rates for all presets come from `suggestions.ts`. A personal loan has none.
 
 ### Growth (`features/growth`)
 
@@ -83,12 +105,20 @@ There is no router. `useScreen.ts` holds the current screen and ties it to the b
 - Personal details, salaries, monthly expenses, EPF rates and retirement assumptions.
 - Expenses must be at least the current loan instalments.
 - Unsaved edits survive switching screens, but not closing the page.
-- Back up, restore and clear all data.
+- Suggested values have an info button that explains them. Net salary has one that links to payroll.my.
+- Back up, restore and clear all data. Replacing existing data and clearing both ask first.
 - Install the app, when the browser allows it (section 7).
 
 ### Retirement (`features/retirement`), hidden
 
 A what-if screen with sliders and ways to close the retirement gap. It is hidden because Growth took its tab, but its code and tests are kept. To bring it back, add it to `screens` in `App.tsx` and render `RetirementScreen`. Six tabs won't fit the five-column phone layout without a change.
+
+### Forms (`src/forms`)
+
+- Assets and loans are added and edited in a dialog, which sits at the bottom of the screen on phones. The page behind it can't scroll.
+- All problems show at once, next to their fields. If saving fails, the form stays open and says so.
+- Deleting asks first and can't be undone.
+- Closing the form, including with Back, drops what was typed without asking.
 
 ## 4. Data
 
@@ -195,10 +225,12 @@ The "matches the spreadsheet" tests protect everything else.
 ## 6. Storage, backup and privacy
 
 - Records are in IndexedDB, database `kiraharta`, through Dexie. `src/data/db.ts` is the only file that touches it.
-- `localStorage` holds only the theme (`theme`), the last backup date (`last-backup`) and the Get started choices (`guide-hidden`, `no-loans`).
+- Small settings are in `localStorage`, through `src/data/local.ts`. `index.html` also reads the theme before the page first shows.
+- Those settings are the theme (`theme`), the last backup date (`last-backup`) and the Get started choices (`guide-hidden`, `no-loans`).
+- **Clear all data** removes everything above except the theme.
 - The app asks the browser to keep its data, but the browser can refuse.
 - Nothing entered in the app is sent anywhere. The one outside link is payroll.my, which opens in a new tab.
-- Backups are unencrypted JSON files. Restoring replaces everything in one step or changes nothing, and damaged or newer files are refused.
+- Backups are unencrypted JSON files. Restoring replaces everything in one step or changes nothing, and damaged or newer files, or files over 5 MB, are refused. The theme and Get started choices aren't in the file.
 
 | Version | Current | Last change |
 |---|---|---|
@@ -212,7 +244,7 @@ The site can be installed as an app on Android, iPhone and computers. It is stil
 | Part | Where |
 |---|---|
 | Name, start page and icons | `public/manifest.webmanifest` |
-| Icons | `public/`. `icon.svg` is the source. Export the PNG files again when it changes |
+| Icons | `public/`, listed below |
 | Install button and detection | `src/install.ts` and `features/profile/Install.tsx` |
 | Status bar colour | `ThemeSwitch.tsx` copies the page colour into the `theme-color` tag |
 
@@ -227,7 +259,14 @@ What the Install card shows:
 
 On Android, the app shares its data with the browser that installed it. On iPhone, it starts empty, so data is moved with a backup file.
 
-`icon-maskable-512.png` fills the whole square because Android crops it. Keep the logo within the middle 80%.
+`icon.svg` is the source of every icon. When it changes, export the PNG files again:
+
+| File | Size | Shape | Used for |
+|---|---|---|---|
+| `icon.svg` | Any | Rounded, clear corners | Browser tab, and the logo on the page |
+| `icon-192.png`, `icon-512.png` | 192 and 512 | Rounded, clear corners | Installing |
+| `icon-maskable-512.png` | 512 | Full square, no transparency | Android, which crops it. Keep the logo within the middle 80% |
+| `apple-touch-icon.png` | 180 | Full square, no transparency | iPhone, which rounds the corners itself |
 
 ## 8. Design rules
 
@@ -255,14 +294,14 @@ On Android, the app shares its data with the browser that installed it. On iPhon
 
 **Add more profiles:** replace the fixed `PROFILE_ID`, choose a profile in `useRecords`, and stop backups from changing every owner to `'me'`.
 
-**Release:** push to `main`. GitHub tests, builds and publishes the site, and stops if a test fails. When a change converts saved data, back up from Profile first.
+**Release:** push to `main`. GitHub tests, builds and publishes the site, and stops if a test fails. GitHub lets browsers reuse the page for about 10 minutes, so a new version can take that long to show. When a change converts saved data, back up from Profile first.
 
 ## 10. Tests
 
 `npm test` runs the calculation, form, backup and suggestion tests. There are no screen tests, so check these by hand after a visual change:
 
 - 375px and 1280px wide, in light and dark mode
-- No profile, no assets, and no loans
+- A new user's path: Get started, then no profile, no assets, and no loans
 - Adding, editing and deleting an asset and a loan
 - Forms on a real iPhone, where Safari scrolls differently
 - Installing, Back and backup downloads on a real Android phone and iPhone
@@ -275,11 +314,12 @@ On Android, the app shares its data with the browser that installed it. On iPhon
 - **EPF contributions use the profile's rates** on the whole salary. The employer rate isn't adjusted when salary passes RM 5,000.
 - **Flat-rate balances include future interest,** so settling early may cost less.
 - **Dates are read when a screen opens,** so a page left open overnight shows the day before.
+- **Back closes an open form** and drops what was typed, instead of only closing the form.
 - **The nickname is saved but not shown anywhere.**
 
 ## 12. Open decisions
 
-- Offline support, with a message when a new version is ready.
+- When to add offline support. It was built and tested in December 2026, then left out while releases are frequent, because new versions would wait until the user refreshes from a message or closes the app. Installing doesn't need it. If it returns, check every saved file against a fingerprint, never refresh without asking, and plan how to switch it off, because browsers keep the last version they saved.
 - A new visual design. Options were drafted, but none has been chosen.
 - Whether the Retirement screen comes back.
 - A "Focus first" line naming the most useful score to improve.

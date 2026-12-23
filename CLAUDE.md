@@ -32,6 +32,7 @@ Dependencies point one way: `features` → `forms` → `data` → `domain`. `for
 
 - **`src/domain`**: pure calculations with no React or storage. Functions take the date as an argument, never reading the clock, so tests are repeatable.
 - **`src/data/db.ts`**: the only module that knows storage is Dexie (IndexedDB), so it can be replaced for a mobile app. Screens read through `useRecords()`, which returns `undefined` while loading and `null` when the browser blocks storage. `App.tsx` handles both and passes `records` down.
+- **`src/data/local.ts`**: small settings in localStorage, such as the theme. Add new keys to its `Key` type, and decide whether Clear all data (`Backup.tsx`) should remove them.
 - **`src/features/*`**: one folder per screen. There is no router: `useScreen.ts` holds the current screen, and `go(screen)` switches, updates the browser's history and scrolls to the top.
 
 ### Data rules
@@ -77,6 +78,8 @@ The `lg` breakpoint switches between bottom tabs and the sidebar. On phones the 
 - Health scores use plain names, with the spreadsheet's three groups as headings and its standard term in each score's pop-up. They keep one four-level scale instead of the spreadsheet's grades.
 - Every screen says that data stays in this browser (`App.tsx`). Before adding anything that sends data out, such as analytics or error reporting, ask the user and correct that note.
 - No backup reminder on Overview. The user removed it. The last backup date shows in Profile.
+- Get started on Overview must never bother existing users. It shows only without an asset or a profile, and can be hidden.
+- No offline support for now, because the user releases often. See the spec's open decisions before adding it.
 - Leave out cash flow tracking and net worth history. The user removed them. The Growth screen's graph shows predicted investment growth only.
 - The Retirement screen (`features/retirement`, `whatIf.ts`) is hidden, not deleted, because it may return. Growth has its tab. Keep it compiling and its tests passing.
 - Overview is for financial health, net worth, assets, liabilities and projected retirement.

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { dateText, parseDate } from '../domain/dates'
 import { includeInstalments } from '../domain/finance'
 import { PROFILE_ID, type Records } from './db'
+import { readLocal, saveLocal } from './local'
 
 /** Version 1 left loan instalments out of monthly expenses. */
 const VERSION = 2
@@ -73,23 +74,7 @@ export function readBackup(text: string, on: Date): BackupResult {
   return { ok: true, records: { profile: current, assets, loans }, createdAt: parseDate(file.data.createdAt) }
 }
 
-const KEY = 'last-backup'
-
-export function lastBackup(): Date | null {
-  try {
-    return parseDate(localStorage.getItem(KEY) ?? '')
-  } catch {
-    return null
-  }
-}
-
-export function forgetLastBackup() {
-  try {
-    localStorage.removeItem(KEY)
-  } catch {
-    // Nothing was stored if storage is blocked.
-  }
-}
+export const lastBackup = () => parseDate(readLocal('last-backup') ?? '')
 
 export function downloadBackup(records: Records) {
   const today = new Date()
@@ -100,9 +85,5 @@ export function downloadBackup(records: Records) {
   link.click()
   // Some browsers read the file after the click returns.
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
-  try {
-    localStorage.setItem(KEY, dateText(today))
-  } catch {
-    // Only the last backup date is lost.
-  }
+  saveLocal('last-backup', dateText(today))
 }

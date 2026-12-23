@@ -41,7 +41,7 @@ const isApp = () => installed || matchMedia('(display-mode: standalone)').matche
 const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 
 /** How this browser can install the app, or null when it is installed already or can't be. */
-export type InstallWay = 'button' | 'iphone' | 'android' | null
+type InstallWay = 'button' | 'iphone' | 'android' | null
 
 function way(): InstallWay {
   if (isApp()) return null

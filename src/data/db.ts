@@ -31,6 +31,8 @@ export interface Records {
   loans: Loan[]
 }
 
+export const isEmpty = ({ profile, assets, loans }: Records) => !profile && assets.length + loans.length === 0
+
 const readRecords = () =>
   db.transaction('r', db.profiles, db.assets, db.loans, async (): Promise<Records> => {
     const mine = { profileId: PROFILE_ID }

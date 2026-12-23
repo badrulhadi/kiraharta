@@ -1,8 +1,8 @@
 import { Download, Trash2, Upload } from 'lucide-react'
 import { type ChangeEvent, useRef, useState } from 'react'
-import { downloadBackup, forgetLastBackup, lastBackup, readBackup } from '../../data/backup'
-import { type Records, replaceRecords } from '../../data/db'
-import { forgetGuide } from '../../data/guide'
+import { downloadBackup, lastBackup, readBackup } from '../../data/backup'
+import { isEmpty, type Records, replaceRecords } from '../../data/db'
+import { forgetLocal } from '../../data/local'
 import { fullDate } from '../../format'
 import { card, dangerButton, dangerPlainButton, plainButton, primaryButton } from '../../ui'
 
@@ -17,8 +17,6 @@ const describe = ({ profile, assets, loans }: Records) =>
   ]) || 'no records'
 
 const reveal = (element: HTMLElement | null) => element?.scrollIntoView({ block: 'nearest' })
-
-const isEmpty = ({ profile, assets, loans }: Records) => !profile && assets.length + loans.length === 0
 
 export function Backup({ records, onReplaced }: { records: Records; onReplaced: () => void }) {
   const picker = useRef<HTMLInputElement>(null)
@@ -57,8 +55,8 @@ export function Backup({ records, onReplaced }: { records: Records; onReplaced: 
   const clear = async () => {
     try {
       await replaceRecords({ profile: null, assets: [], loans: [] })
-      forgetLastBackup()
-      forgetGuide()
+      // The theme stays, because it isn't about the user's data.
+      forgetLocal('last-backup', 'guide-hidden', 'no-loans')
       onReplaced()
       setMessage({ text: 'All data cleared.' })
     } catch {

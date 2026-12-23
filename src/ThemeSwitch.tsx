@@ -1,5 +1,6 @@
 import { Moon, Sun } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { readLocal, saveLocal } from './data/local'
 
 const root = document.documentElement
 
@@ -15,7 +16,7 @@ export function ThemeSwitch() {
   useEffect(() => {
     const device = matchMedia('(prefers-color-scheme: dark)')
     const follow = () => {
-      if (!readChoice()) apply(device.matches)
+      if (!readLocal('theme')) apply(device.matches)
     }
     device.addEventListener('change', follow)
     return () => device.removeEventListener('change', follow)
@@ -29,11 +30,7 @@ export function ThemeSwitch() {
 
   const toggle = () => {
     apply(!dark)
-    try {
-      localStorage.setItem('theme', dark ? 'light' : 'dark')
-    } catch {
-      // Storage can be blocked. The switch still works until the page closes.
-    }
+    saveLocal('theme', dark ? 'light' : 'dark')
   }
 
   const Icon = dark ? Moon : Sun
@@ -47,12 +44,4 @@ export function ThemeSwitch() {
       </span>
     </button>
   )
-}
-
-function readChoice() {
-  try {
-    return localStorage.getItem('theme')
-  } catch {
-    return null
-  }
 }

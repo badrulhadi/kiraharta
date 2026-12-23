@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Records } from '../../data/db'
-import { hideGuide, isGuideHidden } from '../../data/guide'
+import { readLocal, saveLocal } from '../../data/local'
 import { expensesWithoutLoans, loanBalance, projectRetirement, summarise } from '../../domain/finance'
 import { healthMetrics } from '../../domain/health'
 import { card, primaryButton } from '../../ui'
@@ -15,7 +15,7 @@ type Destination = 'Assets' | 'Loans' | 'Profile'
 export function OverviewScreen({ records, onGo }: { records: Records; onGo: (screen: Destination, section?: string) => void }) {
   const today = useMemo(() => new Date(), [])
   const { profile, assets, loans } = records
-  const [hidden, setHidden] = useState(isGuideHidden)
+  const [hidden, setHidden] = useState(() => readLocal('guide-hidden') !== null)
   // Loans don't count, or people without any would see the guide forever.
   const guide = !hidden && (assets.length === 0 || !profile)
   const summary = summarise(profile, assets, loans, today)
@@ -27,7 +27,7 @@ export function OverviewScreen({ records, onGo }: { records: Records; onGo: (scr
           records={records}
           onGo={onGo}
           onHide={() => {
-            hideGuide()
+            saveLocal('guide-hidden', 'yes')
             setHidden(true)
           }}
         />
