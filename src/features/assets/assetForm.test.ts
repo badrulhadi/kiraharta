@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { assets } from '../../data/sample'
 import { parseAmount, parseRate } from '../../forms/parse'
-import { assetSchema, emptyForm, presets, toForm } from './assetForm'
+import { assetSchema, emptyForm, isCarOrProperty, presets, returnInfo, toForm } from './assetForm'
 
 it('reads amounts the way people type them', () => {
   expect(['50000', 'RM 50,000.50', ' rm1,000 ', '0'].map(parseAmount)).toEqual([50000, 50000.5, 1000, 0])
@@ -37,4 +37,19 @@ it('works out contributions from salary only for EPF', () => {
 
 it('has valid presets once a balance is entered', () => {
   for (const p of presets) expect(assetSchema.safeParse({ ...p, balance: '1' }).success).toBe(true)
+})
+
+it('explains the suggested return, matching the preset', () => {
+  for (const name of ['EPF', 'ASB', 'Tabung Haji']) {
+    const preset = presets.find((p) => p.name === name)!
+    expect(returnInfo(name)?.title).toBe(`Why ${preset.annualReturn}% for ${name}?`)
+  }
+  expect(['kwsp', 'my asb', 'ASB 2', 'ASB2', 'Bank', ''].map((name) => Boolean(returnInfo(name)))).toEqual([true, true, false, false, false, false])
+})
+
+it('never counts a car or property as liquid or towards retirement', () => {
+  for (const name of ['Car', 'Property', 'my house', 'Kereta']) {
+    expect(assetSchema.parse({ ...emptyForm, name, balance: '1', annualReturn: '5' })).toMatchObject({ liquid: false, investment: false, annualReturn: 0 })
+  }
+  expect(['House deposit', 'Property fund', 'Car savings', 'Tabung rumah', 'Card', 'Gold'].filter(isCarOrProperty)).toEqual([])
 })

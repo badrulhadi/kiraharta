@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { suggestions } from '../../data/suggestions'
 import type { Profile } from '../../domain/types'
 import { parseAmount, parseRate, rateText } from '../../forms/parse'
 
@@ -38,10 +39,13 @@ export const profileSchema = z
 
 export type ProfileForm = z.input<typeof profileSchema>
 
-/** Rates and retirement age start from the original spreadsheet's values. */
 export const emptyProfile: ProfileForm = {
-  name: '', birthYear: '', grossSalary: '', netSalary: '', employeeEpfRate: '11', employerEpfRate: '13',
-  monthlyExpenses: '', retirementAge: '55', inflationRate: '2.5', passiveIncomeRate: '4',
+  name: '', birthYear: '', grossSalary: '', netSalary: '', monthlyExpenses: '',
+  employeeEpfRate: suggestions.employeeEpfRate.value,
+  employerEpfRate: suggestions.employerEpfRate.value,
+  retirementAge: suggestions.retirementAge.value,
+  inflationRate: suggestions.inflationRate.value,
+  passiveIncomeRate: suggestions.passiveIncomeRate.value,
 }
 
 export const toProfileForm = (p: Profile): ProfileForm => ({

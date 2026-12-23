@@ -3,9 +3,11 @@ import { type ReactNode, type RefObject, useEffect, useMemo, useState } from 're
 import { useForm } from 'react-hook-form'
 import type { z } from 'zod'
 import { PROFILE_ID, type Records, saveProfile } from '../../data/db'
+import { suggestions } from '../../data/suggestions'
 import { totalInstalments } from '../../domain/finance'
 import { money } from '../../format'
 import { Field } from '../../forms/fields'
+import { suggestionInfo } from '../../forms/suggestionInfo'
 import { card, primaryButton } from '../../ui'
 import { Backup } from './Backup'
 import { emptyProfile, type ProfileForm, profileSchema, toProfileForm } from './profileForm'
@@ -17,22 +19,6 @@ const netSalaryHelp = {
   title: 'Not sure of your net salary?',
   text: 'Check your payslip, or work it out from your gross salary with the calculator at payroll.my. It covers EPF, SOCSO, EIS and tax. It’s a separate website, so anything you enter there goes to them, not Kira Harta.',
   link: { url: 'https://payroll.my/', text: 'Open payroll.my' },
-}
-
-/** Why each default was chosen. The inflation figures and EPF guidance date, so check them yearly. */
-const why = {
-  retirementAge: {
-    title: 'Why 55?',
-    text: 'You can withdraw all your EPF savings at 55. Most employers must let you work until 60, so enter a later age if you plan to.',
-  },
-  inflationRate: {
-    title: 'Why 2.5%?',
-    text: 'Prices in Malaysia rose about 2% a year over the ten years to 2024, and 2.9% a year since 1960. 2.5% is in between.',
-  },
-  passiveIncomeRate: {
-    title: 'Why 4%?',
-    text: 'EPF’s spending guide suggests 4%, and it suits savings mostly in EPF or ASB. Try 3.5% for a mix of a few investment instruments. A higher rate makes your results look better, but your money may run out sooner.',
-  },
 }
 
 export function ProfileScreen({ records, draft }: { records: Records; draft: ProfileDraft }) {
@@ -98,13 +84,13 @@ export function ProfileScreen({ records, draft }: { records: Records; draft: Pro
             {...number} {...field('monthlyExpenses')} />
         </Section>
         <Section title="EPF">
-          <Field label="Your contribution (%)" hint="Usually 11%." {...number} {...field('employeeEpfRate')} />
-          <Field label="Employer contribution (%)" hint="Usually 13%, or 12% if you earn over RM 5,000." {...number} {...field('employerEpfRate')} />
+          <Field label="Your contribution (%)" hint={suggestions.employeeEpfRate.text} {...number} {...field('employeeEpfRate')} />
+          <Field label="Employer contribution (%)" hint={suggestions.employerEpfRate.text} {...number} {...field('employerEpfRate')} />
         </Section>
         <Section title="Retirement">
-          <Field label="Retirement age" hint="When you plan to stop working." info={why.retirementAge} inputMode="numeric" {...field('retirementAge')} />
-          <Field label="Inflation a year (%)" hint="How fast you expect prices to rise." info={why.inflationRate} {...number} {...field('inflationRate')} />
-          <Field label="Passive income rate (%)" hint="Yearly income you’d take from your investments." info={why.passiveIncomeRate} {...number} {...field('passiveIncomeRate')} />
+          <Field label="Retirement age" hint="When you plan to stop working." info={suggestionInfo(suggestions.retirementAge)} inputMode="numeric" {...field('retirementAge')} />
+          <Field label="Inflation a year (%)" hint="How fast you expect prices to rise." info={suggestionInfo(suggestions.inflationRate)} {...number} {...field('inflationRate')} />
+          <Field label="Passive income rate (%)" hint="Yearly income you’d take from your investments." info={suggestionInfo(suggestions.passiveIncomeRate)} {...number} {...field('passiveIncomeRate')} />
         </Section>
         <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-5">
           <button type="submit" className={primaryButton}>Save profile</button>

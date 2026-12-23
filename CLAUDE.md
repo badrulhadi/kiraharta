@@ -13,6 +13,7 @@ npm test                                       # all tests, once
 npx vitest run src/domain/finance.test.ts      # one file
 npx vitest run -t "matches the spreadsheet"    # tests whose name matches
 npx tsc --noEmit                               # type check only
+npm run suggestions                            # suggested values that need checking
 ```
 
 There is no linter. Tests cover calculations, form parsing and backup files in Node. There are no component tests, so check UI changes in a browser at phone and desktop widths, in light and dark mode.
@@ -47,6 +48,10 @@ Dependencies point one way: `features` → `forms` / `data` → `domain`.
 - `whatIf.ts` treats extra savings as one more investment and calls `projectRetirement`, so the Retirement screen and dashboard can't disagree. What-if changes are never saved.
 - `data/sample.ts` holds the spreadsheet's first profile, for tests only. The "matches the spreadsheet" tests protect parity with it.
 - Three differences from the spreadsheet are deliberate: retirement expenses leave out loan instalments, liquid assets above 65% of net worth score Fair, and new profiles start with a 4% passive income rate, not 4.5%. `sample.ts` keeps 4.5% for the parity tests.
+
+### Suggested values
+
+`src/data/suggestions.ts` holds every suggested rate and default that new data can make out of date, with its explanation, source, last check and next review date. Never hard-code one elsewhere. When asked to update them, run `npm run suggestions`, check each due value against its source, and show the user the proposed changes before editing. Keep rates cautious: at or a little below the recent average. Changes affect new records only.
 
 ### Forms
 

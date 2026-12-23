@@ -35,10 +35,10 @@ export function Field({ label, hint, error, info, ...input }: InputProps & { inf
 export function Check({ label, hint, type = 'checkbox', ...input }: InputProps) {
   const id = useId()
   return (
-    <div className="flex gap-3">
-      <input {...input} id={id} type={type} aria-describedby={`${id}-note`} className="mt-0.5 size-5 shrink-0 cursor-pointer accent-action" />
+    <div className="group flex gap-3">
+      <input {...input} id={id} type={type} aria-describedby={`${id}-note`} className="mt-0.5 size-5 shrink-0 cursor-pointer accent-action disabled:cursor-default" />
       <div>
-        <label htmlFor={id} className="cursor-pointer font-medium">{label}</label>
+        <label htmlFor={id} className="cursor-pointer font-medium group-has-disabled:cursor-default group-has-disabled:text-muted">{label}</label>
         <p id={`${id}-note`} className="text-sm text-muted">{hint}</p>
       </div>
     </div>

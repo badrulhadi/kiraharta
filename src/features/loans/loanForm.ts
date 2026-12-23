@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { suggestions } from '../../data/suggestions'
 import type { Loan } from '../../domain/types'
 import { dateText, parseAmount, parseDate, parseRate, rateText } from '../../forms/parse'
 
@@ -48,10 +49,10 @@ export const toLoanForm = (loan: Loan): LoanForm => ({
   startDate: dateText(loan.startDate),
 })
 
-/** Starting points only. Rates and lengths come from the original spreadsheet. */
+/** Starting points only. Lengths come from the original spreadsheet. */
 export const loanPresets: LoanForm[] = [
-  { ...emptyLoan, name: 'PTPTN', annualRate: '1', years: '15' },
-  { ...emptyLoan, name: 'Car loan', annualRate: '2.3', years: '7' },
-  { ...emptyLoan, name: 'Home loan', method: 'reducing', annualRate: '3.2', years: '30' },
+  { ...emptyLoan, name: 'PTPTN', annualRate: suggestions.ptptnRate.value, years: '15' },
+  { ...emptyLoan, name: 'Car loan', annualRate: suggestions.carLoanRate.value, years: '7' },
+  { ...emptyLoan, name: 'Home loan', method: 'reducing', annualRate: suggestions.homeLoanRate.value, years: '30' },
   { ...emptyLoan, name: 'Personal loan' },
 ]

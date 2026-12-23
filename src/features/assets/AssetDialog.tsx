@@ -8,7 +8,7 @@ import type { Asset, Profile } from '../../domain/types'
 import { money } from '../../format'
 import { Check, Field, Presets } from '../../forms/fields'
 import { FormDialog } from '../../forms/FormDialog'
-import { type AssetForm, assetSchema, emptyForm, isEpf, presets, toForm } from './assetForm'
+import { type AssetForm, assetSchema, emptyForm, isCarOrProperty, isEpf, presets, returnInfo, toForm } from './assetForm'
 
 export function AssetDialog({ asset, profile, onClose }: { asset: Asset | null; profile: Profile | null; onClose: () => void }) {
   const { register, handleSubmit, watch, reset, getValues, setFocus, formState } = useForm<AssetForm, unknown, z.output<typeof assetSchema>>({
@@ -18,6 +18,7 @@ export function AssetDialog({ asset, profile, onClose }: { asset: Asset | null; 
   const { errors } = formState
   const [name, investment, fromSalary] = watch(['name', 'investment', 'fromSalary'])
   const epf = isEpf(name)
+  const locked = isCarOrProperty(name)
 
   useEffect(() => {
     // Updating a balance is the usual reason to open an existing asset.
@@ -49,12 +50,22 @@ export function AssetDialog({ asset, profile, onClose }: { asset: Asset | null; 
       )}
       <div className="mt-5 space-y-4">
         <Field label="Name" error={errors.name?.message} maxLength={60} {...register('name')} />
-        <Field label="Current balance or value (RM)" error={errors.balance?.message} inputMode="decimal" {...register('balance')} />
-        <Check label="Liquid" hint="You could turn it into cash within days." {...register('liquid')} />
-        <Check label="Count towards retirement" hint="For savings and investments that grow. Leave off for a car or home." {...register('investment')} />
-        {investment && (
+        <Field label={locked ? 'Current market value (RM)' : 'Current balance or value (RM)'} error={errors.balance?.message} inputMode="decimal" {...register('balance')} />
+        {locked ? (
+          // Not registered, so the form keeps the real choices in case the name changes.
+          <>
+            <Check key="liquid-off" label="Liquid" hint="Off, because a car or property takes time to sell." checked={false} readOnly disabled />
+            <Check key="investment-off" label="Count towards retirement" hint="Off, because only savings and investments count." checked={false} readOnly disabled />
+          </>
+        ) : (
+          <>
+            <Check key="liquid" label="Liquid" hint="You could turn it into cash within days." {...register('liquid')} />
+            <Check key="investment" label="Count towards retirement" hint="For savings and investments that grow." {...register('investment')} />
+          </>
+        )}
+        {investment && !locked && (
           <div className="space-y-4 border-l-2 border-line pl-4">
-            <Field label="Average return a year (%)" hint="Use the latest dividend or profit rate you know." error={errors.annualReturn?.message} inputMode="decimal" {...register('annualReturn')} />
+            <Field label="Average return a year (%)" hint="Use the latest dividend or profit rate you know." info={returnInfo(name)} error={errors.annualReturn?.message} inputMode="decimal" {...register('annualReturn')} />
             {epf && (
               <Check
                 label="Work out my monthly contribution from salary"

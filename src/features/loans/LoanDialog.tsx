@@ -50,7 +50,7 @@ export function LoanDialog({ loan, onClose }: { loan: Loan | null; onClose: () =
         <fieldset className="space-y-3">
           <legend className="mb-2 font-medium">How interest or profit is charged</legend>
           <Check type="radio" value="flat" label="Flat rate" hint="On the original amount. Usual for PTPTN and many car and personal loans." {...register('method')} />
-          <Check type="radio" value="reducing" label="Reducing balance" hint="On what is still owed. Usual for home loans." {...register('method')} />
+          <Check type="radio" value="reducing" label="Reducing balance" hint="On what is still owed. Usual for home loans. Also used by many car loans signed since June 2026. Check your agreement." {...register('method')} />
         </fieldset>
         <div className="grid grid-cols-2 items-start gap-4">
           <Field label="Rate a year (%)" error={errors.annualRate?.message} inputMode="decimal" {...register('annualRate')} />
