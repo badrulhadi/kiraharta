@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { t } from '../language'
 import { dangerButton, plainButton, primaryButton } from '../ui'
 import { lockPage } from './lockPage'
 
@@ -41,7 +42,7 @@ export function FormDialog({ title, submitLabel, onSubmit, onClose, existing, ch
       await action()
       close()
     } catch {
-      setFailure('That didn’t save. Your browser may be out of space or blocking storage.')
+      setFailure(t('That didn’t save. Your browser may be out of space or blocking storage.', 'Tidak dapat disimpan. Pelayar anda mungkin kehabisan ruang atau menyekat storan.'))
     }
   }
 
@@ -65,7 +66,7 @@ export function FormDialog({ title, submitLabel, onSubmit, onClose, existing, ch
       >
         <div className="flex items-center justify-between gap-3">
           <h2 id={titleId} className="min-w-0 text-xl font-bold tracking-tight break-words">{title}</h2>
-          <button type="button" aria-label="Close" onClick={close} className="-mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg text-muted hover:text-ink">
+          <button type="button" aria-label={t('Close', 'Tutup')} onClick={close} className="-mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg text-muted hover:text-ink">
             <X aria-hidden size={20} />
           </button>
         </div>
@@ -76,18 +77,18 @@ export function FormDialog({ title, submitLabel, onSubmit, onClose, existing, ch
 
         {existing && confirming ? (
           <div className="mt-6 border-t border-line pt-5">
-            <p role="alert">Delete {existing.name}? This can’t be undone.</p>
+            <p role="alert">{t(`Delete ${existing.name}? This can’t be undone.`, `Padam ${existing.name}? Ini tidak boleh dibatalkan.`)}</p>
             <div className="mt-3 flex justify-end gap-3">
-              <button type="button" className={plainButton} onClick={() => setConfirming(false)}>Keep it</button>
-              <button type="button" className={dangerButton} onClick={() => attempt(existing.remove)}>Delete</button>
+              <button type="button" className={plainButton} onClick={() => setConfirming(false)}>{t('Keep it', 'Jangan padam')}</button>
+              <button type="button" className={dangerButton} onClick={() => attempt(existing.remove)}>{t('Delete', 'Padam')}</button>
             </div>
           </div>
         ) : (
           <div className="mt-6 flex items-center gap-3">
             {existing && (
-              <button type="button" onClick={() => setConfirming(true)} className="min-h-11 cursor-pointer font-semibold text-danger-ink hover:underline">Delete</button>
+              <button type="button" onClick={() => setConfirming(true)} className="min-h-11 cursor-pointer font-semibold text-danger-ink hover:underline">{t('Delete', 'Padam')}</button>
             )}
-            <button type="button" className={`${plainButton} ml-auto`} onClick={close}>Cancel</button>
+            <button type="button" className={`${plainButton} ml-auto`} onClick={close}>{t('Cancel', 'Batal')}</button>
             <button type="submit" className={primaryButton}>{submitLabel}</button>
           </div>
         )}

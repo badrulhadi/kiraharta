@@ -1,6 +1,7 @@
 import { Info } from 'lucide-react'
 import { type ChangeEvent, type InputHTMLAttributes, type Ref, useId } from 'react'
 import { type Info as FieldInfo, InfoPopup } from '../InfoPopup'
+import { t } from '../language'
 import { groupDigits, groupedCaret } from './parse'
 
 type InputProps = InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; error?: string; ref?: Ref<HTMLInputElement> }
@@ -26,7 +27,7 @@ export function Field({ label, hint, error, info, amount, ...input }: InputProps
         <label htmlFor={id} className="font-medium">{label}</label>
         {info && (
           // Negative margins keep a finger-sized target without making the row taller.
-          <InfoPopup {...info} label={`About ${label}`} className="-my-3 grid size-11 place-items-center rounded-lg text-muted hover:text-ink">
+          <InfoPopup {...info} label={t(`About ${label}`, `Tentang ${label}`)} className="-my-3 grid size-11 place-items-center rounded-lg text-muted hover:text-ink">
             <Info aria-hidden size={18} />
           </InfoPopup>
         )}
@@ -68,7 +69,7 @@ export function Check({ label, hint, type = 'checkbox', ...input }: InputProps) 
 export function Presets<T extends { name: string }>({ options, current, onPick }: { options: T[]; current: string; onPick: (option: T) => void }) {
   return (
     <fieldset className="mt-3">
-      <legend className="mb-2 text-sm text-muted">Pick one to fill in typical settings, or type your own</legend>
+      <legend className="mb-2 text-sm text-muted">{t('Pick one to fill in typical settings, or type your own', 'Pilih satu untuk mengisi tetapan biasa, atau taip sendiri')}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (
           <button

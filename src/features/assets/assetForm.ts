@@ -3,14 +3,15 @@ import { suggestions } from '../../data/suggestions'
 import type { Asset } from '../../domain/types'
 import { amountText, parseAmount, parseRate, rateText } from '../../forms/parse'
 import { suggestionInfo } from '../../forms/suggestionInfo'
+import { t } from '../../language'
 
 /** Only EPF contributions follow salary. KWSP is its Malay name. */
 export const isEpf = (name: string) => /\b(epf|kwsp)\b/i.test(name)
 
 /** Cars and property are never liquid or counted towards retirement. Savings for one, or a property fund, can be. */
 export const isCarOrProperty = (name: string) =>
-  /\b(car|kereta|property|hartanah|house|rumah|apartment|condo|land)\b/i.test(name) &&
-  !/\b(funds?|reits?|savings?|deposit|trust|shares|tabung|simpanan)\b/i.test(name)
+  /\b(car|kereta|property|hartanah|house|rumah|apartment|pangsapuri|condo|kondo|land|tanah)\b/i.test(name) &&
+  !/\b(funds?|reits?|savings?|deposit|trust|shares|tabung|simpanan|dana|amanah|saham)\b/i.test(name)
 
 export const assetSchema = z
   .object({
@@ -32,15 +33,15 @@ export const assetSchema = z
     const liquid = form.liquid && !locked
     const investment = form.investment && !locked
     // Checked here, not on the field, so all problems are reported at once.
-    if (!name) ctx.addIssue({ code: 'custom', path: ['name'], message: 'Enter a name.' })
-    const balance = read('balance', parseAmount(form.balance), 'Enter an amount, such as 5,000 or 5000.50.')
+    if (!name) ctx.addIssue({ code: 'custom', path: ['name'], message: t('Enter a name.', 'Masukkan nama.') })
+    const balance = read('balance', parseAmount(form.balance), t('Enter an amount, such as 5,000 or 5000.50.', 'Masukkan jumlah, contohnya 5,000 atau 5000.50.'))
     if (!investment) return { name, liquid, investment, balance, annualReturn: 0, monthlyContribution: 0 }
     return {
       name, liquid, investment, balance,
-      annualReturn: read('annualReturn', parseRate(form.annualReturn), 'Enter a rate from 0 to 99, such as 5.5.'),
+      annualReturn: read('annualReturn', parseRate(form.annualReturn), t('Enter a rate from 0 to 99, such as 5.5.', 'Masukkan kadar dari 0 hingga 99, contohnya 5.5.')),
       monthlyContribution: form.fromSalary && isEpf(name)
         ? 'epf'
-        : read('monthlyContribution', parseAmount(form.monthlyContribution), 'Enter an amount, or 0 if you add nothing.'),
+        : read('monthlyContribution', parseAmount(form.monthlyContribution), t('Enter an amount, or 0 if you add nothing.', 'Masukkan jumlah, atau 0 jika tiada.')),
     }
   })
 
@@ -63,16 +64,16 @@ export const toForm = (asset: Asset): AssetForm => ({
 const preset = (name: string, values: Partial<AssetForm>) => ({ ...emptyForm, name, ...values })
 const item = { investment: false }
 
-/** Starting points only. */
-export const presets: AssetForm[] = [
-  preset('EPF', { liquid: false, annualReturn: suggestions.epfReturn.value, fromSalary: true }),
+/** Starting points only. The names must still be recognised by the checks above in both languages. */
+export const assetPresets = (): AssetForm[] => [
+  preset(t('EPF', 'KWSP'), { liquid: false, annualReturn: suggestions.epfReturn.value, fromSalary: true }),
   preset('ASB', { annualReturn: suggestions.asbReturn.value }),
   preset('Tabung Haji', { annualReturn: suggestions.tabungHajiReturn.value }),
   preset('Bank', { annualReturn: suggestions.bankReturn.value }),
-  preset('Investment', { annualReturn: suggestions.investmentReturn.value }),
-  preset('Gold', item),
-  preset('Property', { ...item, liquid: false }),
-  preset('Car', { ...item, liquid: false }),
+  preset(t('Investment', 'Pelaburan'), { annualReturn: suggestions.investmentReturn.value }),
+  preset(t('Gold', 'Emas'), item),
+  preset(t('Property', 'Hartanah'), { ...item, liquid: false }),
+  preset(t('Car', 'Kereta'), { ...item, liquid: false }),
 ]
 
 /** The suggested return for assets with a published rate. */

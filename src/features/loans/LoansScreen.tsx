@@ -4,6 +4,7 @@ import { loanBalance, loanEnd, monthlyInstalment, monthsBetween } from '../../do
 import type { Loan } from '../../domain/types'
 import { money, monthYear, rate } from '../../format'
 import { card, primaryButton } from '../../ui'
+import { t } from '../../language'
 import { LoanDialog } from './LoanDialog'
 
 export function LoansScreen({ loans }: { loans: Loan[] }) {
@@ -16,21 +17,21 @@ export function LoansScreen({ loans }: { loans: Loan[] }) {
 
   return (
     <>
-      <section aria-label="Total owed" className={`${card} blend-soft flex flex-wrap items-center justify-between gap-4`}>
+      <section aria-label={t('Total owed', 'Jumlah hutang')} className={`${card} blend-soft flex flex-wrap items-center justify-between gap-4`}>
         <div>
-          <h2 className="font-medium text-muted">Total owed</h2>
+          <h2 className="font-medium text-muted">{t('Total owed', 'Jumlah hutang')}</h2>
           <p className="mt-1 text-4xl font-bold tracking-tight">{money(active.reduce((sum, r) => sum + r.balance, 0))}</p>
-          <p className="mt-1 text-muted">{money(active.reduce((sum, r) => sum + r.instalment, 0))} a month in instalments</p>
+          <p className="mt-1 text-muted">{money(active.reduce((sum, r) => sum + r.instalment, 0))} {t('a month in instalments', 'sebulan untuk ansuran')}</p>
         </div>
         <button type="button" className={primaryButton} onClick={() => setEditing('new')}>
-          <Plus aria-hidden size={18} /> Add loan
+          <Plus aria-hidden size={18} /> {t('Add loan', 'Tambah pinjaman')}
         </button>
       </section>
 
       {loans.length === 0 ? (
         <div className={`${card} mt-4 xl:mt-5`}>
-          <h2 className="text-lg font-bold tracking-tight">No loans added</h2>
-          <p className="mt-1 max-w-prose text-muted">Add PTPTN, car, home or personal loans. If you have none, there is nothing to do here.</p>
+          <h2 className="text-lg font-bold tracking-tight">{t('No loans added', 'Tiada pinjaman ditambah')}</h2>
+          <p className="mt-1 max-w-prose text-muted">{t('Add PTPTN, car, home or personal loans. If you have none, there is nothing to do here.', 'Tambah pinjaman PTPTN, kereta, rumah atau peribadi. Jika tiada, anda tidak perlu buat apa-apa di sini.')}</p>
         </div>
       ) : (
         <ul className="mt-4 grid gap-4 lg:grid-cols-2 xl:mt-5 xl:gap-5">
@@ -43,19 +44,19 @@ export function LoansScreen({ loans }: { loans: Loan[] }) {
                   <span className="flex items-baseline justify-between gap-3">
                     <span className="min-w-0 text-lg font-bold tracking-tight break-words">{loan.name}</span>
                     <span className="flex items-center gap-2 text-lg font-bold tracking-tight whitespace-nowrap">
-                      {balance > 0 ? money(balance) : 'Paid off'}
+                      {balance > 0 ? money(balance) : t('Paid off', 'Selesai')}
                       <ChevronRight aria-hidden size={16} className="text-muted" />
                     </span>
                   </span>
                   <span className="mt-1 block text-sm text-muted">
-                    {balance > 0 ? `${money(instalment)} a month until ${monthYear(loanEnd(loan))}` : `Ended ${monthYear(loanEnd(loan))}`}
+                    {balance > 0 ? t(`${money(instalment)} a month until ${monthYear(loanEnd(loan))}`, `${money(instalment)} sebulan hingga ${monthYear(loanEnd(loan))}`) : t(`Ended ${monthYear(loanEnd(loan))}`, `Tamat ${monthYear(loanEnd(loan))}`)}
                   </span>
                   <span aria-hidden className="mt-4 block h-3 overflow-hidden rounded bg-line">
                     <span className="block h-full rounded-r bg-owe" style={{ width: `${(paid / months) * 100}%` }} />
                   </span>
                   <span className="mt-2 flex flex-wrap justify-between gap-x-3 text-sm text-muted">
-                    <span>{paid} of {months} instalments paid</span>
-                    <span>{rate(loan.annualRate)} {loan.method === 'flat' ? 'flat' : 'reducing'}</span>
+                    <span>{t(`${paid} of ${months} instalments paid`, `${paid} daripada ${months} ansuran dibayar`)}</span>
+                    <span>{rate(loan.annualRate)} {loan.method === 'flat' ? t('flat', 'kadar rata') : t('reducing', 'baki berkurangan')}</span>
                   </span>
                 </button>
               </li>
@@ -64,7 +65,10 @@ export function LoansScreen({ loans }: { loans: Loan[] }) {
         </ul>
       )}
       <p className="mt-5 max-w-prose text-sm text-muted">
-        Balances are estimates that assume every instalment was paid on time. Flat-rate balances include interest not yet due, so settling early may cost less.
+        {t(
+          'Balances are estimates that assume every instalment was paid on time. Flat-rate balances include interest not yet due, so settling early may cost less.',
+          'Baki ialah anggaran yang mengandaikan semua ansuran dibayar tepat pada masanya. Baki kadar rata termasuk faedah yang belum tiba, jadi penyelesaian awal mungkin lebih murah.',
+        )}
       </p>
 
       {editing && <LoanDialog loan={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}

@@ -1,6 +1,7 @@
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { axisTicks, type GrowthPoint } from '../../domain/growth'
 import { compactMoney, money } from '../../format'
+import { t } from '../../language'
 
 interface Props {
   points: GrowthPoint[]
@@ -39,11 +40,11 @@ export function GrowthChart({ points, selected, onSelect }: Props) {
       <div
         role="slider"
         tabIndex={0}
-        aria-label="Year on the graph"
+        aria-label={t('Year on the graph', 'Tahun pada graf')}
         aria-valuemin={points[0]!.year}
         aria-valuemax={points[last]!.year}
         aria-valuenow={point.year}
-        aria-valuetext={`${point.year}, age ${point.age}: ${money(point.total)}`}
+        aria-valuetext={t(`${point.year}, age ${point.age}: ${money(point.total)}`, `${point.year}, umur ${point.age}: ${money(point.total)}`)}
         onPointerDown={pick}
         onPointerMove={pick}
         onPointerLeave={(event) => event.pointerType === 'mouse' && onSelect(last)}

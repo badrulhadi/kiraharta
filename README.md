@@ -2,7 +2,7 @@
 
 A personal wealth calculator for Malaysia. See your net worth, check your financial health, and estimate how your investments could grow by retirement.
 
-Your data stays in your browser. There is no account and no server.
+It works in English and Bahasa Melayu. Your data stays in your browser. There is no account and no server.
 
 ## What it does
 

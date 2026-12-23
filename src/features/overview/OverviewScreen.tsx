@@ -3,6 +3,7 @@ import type { Records } from '../../data/db'
 import { readLocal, saveLocal } from '../../data/local'
 import { expensesWithoutLoans, loanBalance, projectRetirement, summarise } from '../../domain/finance'
 import { healthMetrics } from '../../domain/health'
+import { t } from '../../language'
 import { card, primaryButton } from '../../ui'
 import { GetStarted } from './GetStarted'
 import { Health } from './Health'
@@ -47,9 +48,9 @@ export function OverviewScreen({ records, onGo }: { records: Records; onGo: (scr
           </>
         ) : !guide && (
           <section aria-labelledby="setup" className={`${card} xl:col-span-2`}>
-            <h2 id="setup" className="text-lg font-bold tracking-tight">See your financial health and retirement</h2>
-            <p className="mt-1 mb-4 max-w-prose text-muted">Add your age, salary and monthly expenses. They’re needed for your health scores and retirement projection.</p>
-            <button type="button" className={primaryButton} onClick={() => onGo('Profile')}>Set up profile</button>
+            <h2 id="setup" className="text-lg font-bold tracking-tight">{t('See your financial health and retirement', 'Lihat kesihatan kewangan dan persaraan anda')}</h2>
+            <p className="mt-1 mb-4 max-w-prose text-muted">{t('Add your age, salary and monthly expenses. They’re needed for your health scores and retirement projection.', 'Masukkan umur, gaji dan perbelanjaan bulanan anda. Maklumat ini diperlukan untuk skor kesihatan kewangan dan unjuran persaraan.')}</p>
+            <button type="button" className={primaryButton} onClick={() => onGo('Profile')}>{t('Set up profile', 'Lengkapkan profil')}</button>
           </section>
         )}
       </div>

@@ -1,6 +1,7 @@
 import { Moon, Sun } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { readLocal, saveLocal } from './data/local'
+import { t } from './language'
 
 const root = document.documentElement
 
@@ -36,7 +37,8 @@ export function ThemeSwitch() {
   const Icon = dark ? Moon : Sun
   return (
     <button type="button" role="switch" aria-checked={dark} onClick={toggle} className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-medium text-muted hover:text-ink">
-      Dark mode
+      {/* Only the icon fits on phones. */}
+      <span className="max-sm:sr-only">{t('Dark mode', 'Mod gelap')}</span>
       <span aria-hidden className={`flex h-7 w-12 items-center rounded-full p-0.5 transition-colors motion-reduce:transition-none ${dark ? 'bg-own' : 'bg-axis'}`}>
         <span className={`grid size-6 place-items-center rounded-full bg-card text-ink transition-transform motion-reduce:transition-none ${dark ? 'translate-x-5' : ''}`}>
           <Icon size={14} />

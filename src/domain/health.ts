@@ -1,4 +1,5 @@
 import { money, rate } from '../format'
+import { t } from '../language'
 import type { Summary } from './finance'
 import type { Profile } from './types'
 
@@ -8,6 +9,12 @@ export type Level = (typeof LEVELS)[number]
 
 /** What each pair of metrics is about, in display order. */
 export const GROUPS = ['Survival', 'Flexibility', 'Wealth'] as const
+
+/** The levels and groups above are fixed names in the code. These are what people see. */
+export const levelName = (level: Level) =>
+  ({ Weak: t('Weak', 'Lemah'), Fair: t('Fair', 'Sederhana'), Strong: t('Strong', 'Kukuh'), Excellent: t('Excellent', 'Cemerlang') })[level]
+export const groupName = (group: (typeof GROUPS)[number]) =>
+  ({ Survival: t('Survival', 'Daya tahan'), Flexibility: t('Flexibility', 'Fleksibiliti'), Wealth: t('Wealth', 'Kekayaan') })[group]
 
 export interface Metric {
   id: string
@@ -49,20 +56,25 @@ function falling(value: number | null, [weak, fair, strong]: Limits): Level | nu
 }
 
 const inUnit = (n: number, unit: Unit) =>
-  unit === 'percent' ? `${Math.round(n * 100)}%` : unit === 'months' ? `${n} months` : `${n}x`
+  unit === 'percent' ? `${Math.round(n * 100)}%` : unit === 'months' ? t(`${n} months`, `${n} bulan`) : `${n}x`
+
+const orMore = (from: string) => t(`${from} or more`, `${from} atau lebih`)
+const toUnder = (from: string, to: string) => t(`${from} to under ${to}`, `${from} hingga bawah ${to}`)
+const toWithin = (from: string, to: string) => t(`${from} to ${to}`, `${from} hingga ${to}`)
+const under = (limit: string) => t(`Under ${limit}`, `Bawah ${limit}`)
 
 const risingGrades = ([fair, strong, excellent]: Limits, unit: Unit): Metric['grades'] => [
-  { level: 'Excellent', range: `${inUnit(excellent, unit)} or more` },
-  { level: 'Strong', range: `${inUnit(strong, unit)} to under ${inUnit(excellent, unit)}` },
-  { level: 'Fair', range: `${inUnit(fair, unit)} to under ${inUnit(strong, unit)}` },
-  { level: 'Weak', range: `Under ${inUnit(fair, unit)}` },
+  { level: 'Excellent', range: orMore(inUnit(excellent, unit)) },
+  { level: 'Strong', range: toUnder(inUnit(strong, unit), inUnit(excellent, unit)) },
+  { level: 'Fair', range: toUnder(inUnit(fair, unit), inUnit(strong, unit)) },
+  { level: 'Weak', range: under(inUnit(fair, unit)) },
 ]
 
 const fallingGrades = ([weak, fair, strong]: Limits, unit: Unit): Metric['grades'] => [
-  { level: 'Excellent', range: `Under ${inUnit(strong, unit)}` },
-  { level: 'Strong', range: `${inUnit(strong, unit)} to under ${inUnit(fair, unit)}` },
-  { level: 'Fair', range: `${inUnit(fair, unit)} to ${inUnit(weak, unit)}` },
-  { level: 'Weak', range: `Over ${inUnit(weak, unit)}` },
+  { level: 'Excellent', range: under(inUnit(strong, unit)) },
+  { level: 'Strong', range: toUnder(inUnit(strong, unit), inUnit(fair, unit)) },
+  { level: 'Fair', range: toWithin(inUnit(fair, unit), inUnit(weak, unit)) },
+  { level: 'Weak', range: t(`Over ${inUnit(weak, unit)}`, `Melebihi ${inUnit(weak, unit)}`) },
 ]
 
 const RUNWAY: Limits = [3, 6, 12]
@@ -75,7 +87,7 @@ const incomeLimits = (age: number): Limits =>
   age <= 30 ? [0.5, 1.5, 2.5] : age <= 40 ? [2, 4.5, 6.5] : age <= 50 ? [5, 9, 12] : [7, 12, 15]
 
 const ageGroup = (age: number) =>
-  age <= 30 ? 'age 30 and under' : age <= 40 ? 'ages 31 to 40' : age <= 50 ? 'ages 41 to 50' : 'age 51 and over'
+  age <= 30 ? t('age 30 and under', 'umur 30 dan ke bawah') : age <= 40 ? t('ages 31 to 40', 'umur 31 hingga 40') : age <= 50 ? t('ages 41 to 50', 'umur 41 hingga 50') : t('age 51 and over', 'umur 51 dan ke atas')
 
 export function healthMetrics(profile: Profile, s: Summary): Metric[] {
   // Instalments are part of expenses, so a lower figure means a loan was added later.
@@ -94,72 +106,74 @@ export function healthMetrics(profile: Profile, s: Summary): Metric[] {
 
   return [
     {
-      id: 'liquidity', group: 'Survival', name: 'Emergency runway', term: 'Liquidity Ratio', unit: 'months', value: runway, level: rising(runway, RUNWAY),
-      formula: 'Liquid assets ÷ monthly expenses',
+      id: 'liquidity', group: 'Survival', name: t('Emergency runway', 'Dana kecemasan'), term: t('Liquidity Ratio', 'Nisbah Kecairan (Liquidity Ratio)'), unit: 'months', value: runway, level: rising(runway, RUNWAY),
+      formula: t('Liquid assets ÷ monthly expenses', 'Aset cair ÷ perbelanjaan bulanan'),
       working: runway === null ? null : `${money(s.liquidAssets)} ÷ ${money(outgoings)}`,
       grades: risingGrades(RUNWAY, 'months'),
-      question: 'How long could you pay your monthly expenses with no income?',
+      question: t('How long could you pay your monthly expenses with no income?', 'Berapa lama anda boleh menanggung perbelanjaan bulanan tanpa pendapatan?'),
       advice:
-        runway === null ? 'Add your monthly expenses to see this.'
-        : runwayGoal === undefined ? 'You have a year or more covered.'
-        : `${money(Math.ceil(runwayGoal * outgoings - s.liquidAssets))} more in liquid savings gets you to ${runwayGoal} months.`,
+        runway === null ? t('Add your monthly expenses to see this.', 'Masukkan perbelanjaan bulanan anda untuk melihat ini.')
+        : runwayGoal === undefined ? t('You have a year or more covered.', 'Simpanan anda cukup untuk setahun atau lebih.')
+        : t(`${money(Math.ceil(runwayGoal * outgoings - s.liquidAssets))} more in liquid savings gets you to ${runwayGoal} months.`, `Tambah ${money(Math.ceil(runwayGoal * outgoings - s.liquidAssets))} dalam simpanan cair untuk mencapai ${runwayGoal} bulan.`),
     },
     {
-      id: 'cash-share', group: 'Survival', name: 'Accessible wealth', term: 'Liquid Asset to Net Worth Ratio', unit: 'percent', value: cashShare,
+      id: 'cash-share', group: 'Survival', name: t('Accessible wealth', 'Kekayaan mudah dicapai'), term: t('Liquid Asset to Net Worth Ratio', 'Nisbah Aset Cair kepada Nilai Bersih Kekayaan (Liquid Asset to Net Worth Ratio)'), unit: 'percent', value: cashShare,
       level: cashShare === null ? null : cashShare > CASH.idle ? 'Fair' : rising(cashShare, [CASH.fair, CASH.strong, Infinity]),
-      formula: 'Liquid assets ÷ net worth',
+      formula: t('Liquid assets ÷ net worth', 'Aset cair ÷ nilai bersih kekayaan'),
       working: cashShare === null ? null : `${money(s.liquidAssets)} ÷ ${money(s.netWorth)}`,
       grades: [
-        { level: 'Strong', range: `${inUnit(CASH.strong, 'percent')} to ${inUnit(CASH.idle, 'percent')}` },
-        { level: 'Fair', range: `${inUnit(CASH.fair, 'percent')} to under ${inUnit(CASH.strong, 'percent')}, or over ${inUnit(CASH.idle, 'percent')}` },
-        { level: 'Weak', range: `Under ${inUnit(CASH.fair, 'percent')}` },
+        { level: 'Strong', range: toWithin(inUnit(CASH.strong, 'percent'), inUnit(CASH.idle, 'percent')) },
+        { level: 'Fair', range: t(`${inUnit(CASH.fair, 'percent')} to under ${inUnit(CASH.strong, 'percent')}, or over ${inUnit(CASH.idle, 'percent')}`, `${inUnit(CASH.fair, 'percent')} hingga bawah ${inUnit(CASH.strong, 'percent')}, atau melebihi ${inUnit(CASH.idle, 'percent')}`) },
+        { level: 'Weak', range: under(inUnit(CASH.fair, 'percent')) },
       ],
-      question: 'How much of your net worth can you reach quickly? This checks you aren’t asset rich but cash poor.',
+      question: t('How much of your net worth can you reach quickly? This checks you aren’t asset rich but cash poor.', 'Berapa banyak nilai bersih kekayaan anda yang boleh dicapai dengan cepat? Ini memastikan anda bukan banyak harta tetapi kurang tunai.'),
       advice:
-        cashShare === null ? 'This needs a net worth above zero.'
-        : cashShare > CASH.idle ? `Above ${inUnit(CASH.idle, 'percent')} may mean cash is sitting idle.`
-        : `The healthy range is ${inUnit(CASH.strong, 'percent')} to ${inUnit(CASH.idle, 'percent')}.`,
+        cashShare === null ? t('This needs a net worth above zero.', 'Ini memerlukan nilai bersih kekayaan melebihi sifar.')
+        : cashShare > CASH.idle ? t(`Above ${inUnit(CASH.idle, 'percent')} may mean cash is sitting idle.`, `Melebihi ${inUnit(CASH.idle, 'percent')} mungkin bermakna ada tunai yang tidak dimanfaatkan.`)
+        : t(`The healthy range is ${inUnit(CASH.strong, 'percent')} to ${inUnit(CASH.idle, 'percent')}.`, `Julat yang sihat ialah ${inUnit(CASH.strong, 'percent')} hingga ${inUnit(CASH.idle, 'percent')}.`),
     },
     {
-      id: 'dsr', group: 'Flexibility', name: 'Loan burden', term: 'Debt Service Ratio (DSR)', unit: 'percent', value: dsr,
+      id: 'dsr', group: 'Flexibility', name: t('Loan burden', 'Beban pinjaman'), term: t('Debt Service Ratio (DSR)', 'Nisbah Khidmat Hutang (Debt Service Ratio, DSR)'), unit: 'percent', value: dsr,
       level: falling(dsr, LOAN_BURDEN),
-      formula: 'Monthly loan instalments ÷ net salary',
+      formula: t('Monthly loan instalments ÷ net salary', 'Ansuran pinjaman bulanan ÷ gaji bersih'),
       working: dsr === null ? null : `${money(s.instalments)} ÷ ${money(profile.netSalary)}`,
       grades: fallingGrades(LOAN_BURDEN, 'percent'),
-      question: 'How much of your take-home pay goes to loan instalments?',
+      question: t('How much of your take-home pay goes to loan instalments?', 'Berapa banyak gaji bersih anda digunakan untuk ansuran pinjaman?'),
       advice:
-        dsr === null ? 'Add your net salary to see this.'
-        : dsr >= healthyBurden ? `Instalments below ${money(profile.netSalary * healthyBurden)} a month would be healthy. You pay ${money(s.instalments)}.`
-        : `Below ${inUnit(healthyBurden, 'percent')} is healthy.`,
+        dsr === null ? t('Add your net salary to see this.', 'Masukkan gaji bersih anda untuk melihat ini.')
+        : dsr >= healthyBurden ? t(`Instalments below ${money(profile.netSalary * healthyBurden)} a month would be healthy. You pay ${money(s.instalments)}.`, `Ansuran bawah ${money(profile.netSalary * healthyBurden)} sebulan adalah sihat. Anda membayar ${money(s.instalments)}.`)
+        : t(`Below ${inUnit(healthyBurden, 'percent')} is healthy.`, `Bawah ${inUnit(healthyBurden, 'percent')} adalah sihat.`),
     },
     {
-      id: 'debt', group: 'Flexibility', name: 'Debt against assets', term: 'Debt to Asset Ratio (Solvency)', unit: 'percent', value: debt,
+      id: 'debt', group: 'Flexibility', name: t('Debt against assets', 'Hutang berbanding aset'), term: t('Debt to Asset Ratio (Solvency)', 'Nisbah Hutang kepada Aset (Debt to Asset Ratio, Solvency)'), unit: 'percent', value: debt,
       level: falling(debt, DEBT),
-      formula: 'Total owed ÷ total assets',
+      formula: t('Total owed ÷ total assets', 'Jumlah hutang ÷ jumlah aset'),
       working: debt === null ? null : `${money(s.liabilities)} ÷ ${money(s.assets)}`,
       grades: fallingGrades(DEBT, 'percent'),
-      question: 'How much of what you own is still owed to lenders?',
-      advice: debt === null ? 'Add an asset to see this.' : `Below ${inUnit(DEBT[1], 'percent')} is healthy. Below ${inUnit(DEBT[2], 'percent')} is excellent.`,
+      question: t('How much of what you own is still owed to lenders?', 'Berapa banyak daripada harta anda yang masih dihutang?'),
+      advice: debt === null ? t('Add an asset to see this.', 'Tambah aset untuk melihat ini.') : t(`Below ${inUnit(DEBT[1], 'percent')} is healthy. Below ${inUnit(DEBT[2], 'percent')} is excellent.`, `Bawah ${inUnit(DEBT[1], 'percent')} adalah sihat. Bawah ${inUnit(DEBT[2], 'percent')} adalah cemerlang.`),
     },
     {
-      id: 'income', group: 'Wealth', name: 'Wealth for your age', term: 'Net Worth to Income Ratio', unit: 'times', value: income, level: rising(income, limits),
-      formula: 'Net worth ÷ yearly gross salary',
+      id: 'income', group: 'Wealth', name: t('Wealth for your age', 'Kekayaan ikut umur'), term: t('Net Worth to Income Ratio', 'Nisbah Nilai Bersih Kekayaan kepada Pendapatan (Net Worth to Income Ratio)'), unit: 'times', value: income, level: rising(income, limits),
+      formula: t('Net worth ÷ yearly gross salary', 'Nilai bersih kekayaan ÷ gaji kasar setahun'),
       working: income === null ? null : `${money(s.netWorth)} ÷ ${money(profile.grossSalary * 12)}`,
       grades: risingGrades(limits, 'times'),
       gradesFor: ageGroup(s.age ?? 0),
-      question: 'How many years of gross salary have you built up?',
+      question: t('How many years of gross salary have you built up?', 'Berapa tahun gaji kasar yang telah anda kumpulkan?'),
       advice:
-        income === null ? 'Add your gross salary to see this.'
-        : nextIncome === undefined ? 'You are in the top band for your age.'
-        : `The next level for your age starts at ${nextIncome}x your yearly salary.`,
+        income === null ? t('Add your gross salary to see this.', 'Masukkan gaji kasar anda untuk melihat ini.')
+        : nextIncome === undefined ? t('You are in the top band for your age.', 'Anda berada di tahap tertinggi untuk umur anda.')
+        : t(`The next level for your age starts at ${nextIncome}x your yearly salary.`, `Tahap seterusnya untuk umur anda bermula pada ${nextIncome}x gaji setahun.`),
     },
     {
-      id: 'freedom', group: 'Wealth', name: 'Financial independence', term: 'Financial Independence Ratio', unit: 'percent', value: freedom, level: rising(freedom, FREEDOM),
-      formula: '(Liquid assets + investments) × passive income rate ÷ yearly expenses',
+      id: 'freedom', group: 'Wealth', name: t('Financial independence', 'Kebebasan kewangan'), term: t('Financial Independence Ratio', 'Nisbah Kebebasan Kewangan (Financial Independence Ratio)'), unit: 'percent', value: freedom, level: rising(freedom, FREEDOM),
+      formula: t('(Liquid assets + investments) × passive income rate ÷ yearly expenses', '(Aset cair + pelaburan) × kadar pendapatan pasif ÷ perbelanjaan setahun'),
       working: freedom === null ? null : `${money(s.investable)} × ${rate(profile.passiveIncomeRate)} ÷ ${money(outgoings * 12)}`,
       grades: risingGrades(FREEDOM, 'percent'),
-      question: 'How much of your monthly expenses could your investments pay for today?',
-      advice: freedom === null ? 'Add your monthly expenses to see this.' : 'At 100%, your investments could cover your monthly expenses.',
+      question: t('How much of your monthly expenses could your investments pay for today?', 'Berapa banyak perbelanjaan bulanan yang boleh ditanggung oleh pelaburan anda hari ini?'),
+      advice: freedom === null
+          ? t('Add your monthly expenses to see this.', 'Masukkan perbelanjaan bulanan anda untuk melihat ini.')
+          : t('At 100%, your investments could cover your monthly expenses.', 'Pada 100%, pelaburan anda boleh menanggung perbelanjaan bulanan anda.'),
     },
   ]
 }

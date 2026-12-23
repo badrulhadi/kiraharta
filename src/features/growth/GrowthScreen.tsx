@@ -5,6 +5,7 @@ import { type Growth, projectGrowth } from '../../domain/growth'
 import type { Profile } from '../../domain/types'
 import { money, rate } from '../../format'
 import { Explanation, InfoPopup } from '../../InfoPopup'
+import { t } from '../../language'
 import { card, primaryButton } from '../../ui'
 import { GrowthChart } from './GrowthChart'
 
@@ -15,13 +16,13 @@ export function GrowthScreen({ records, onGo }: { records: Records; onGo: Go }) 
   const today = useMemo(() => new Date(), [])
   if (!profile) {
     return (
-      <Empty title="Set up your profile first" text="Your age and retirement age are needed to predict your growth." button="Set up profile" onClick={() => onGo('Profile')} />
+      <Empty title={t('Set up your profile first', 'Lengkapkan profil anda dahulu')} text={t('Your age and retirement age are needed to predict your growth.', 'Umur dan umur persaraan anda diperlukan untuk membuat unjuran.')} button={t('Set up profile', 'Lengkapkan profil')} onClick={() => onGo('Profile')} />
     )
   }
   const growth = projectGrowth(profile, assets, today)
   if (growth.investments.length === 0) {
     return (
-      <Empty title="No investments yet" text="Add EPF, ASB or anything else you count towards retirement to see how it could grow." button="Go to Assets" onClick={() => onGo('Assets')} />
+      <Empty title={t('No investments yet', 'Belum ada pelaburan')} text={t('Add EPF, ASB or anything else you count towards retirement to see how it could grow.', 'Tambah KWSP, ASB atau apa-apa yang anda kira untuk persaraan untuk melihat pertumbuhannya.')} button={t('Go to Assets', 'Pergi ke Aset')} onClick={() => onGo('Assets')} />
     )
   }
   return (
@@ -52,38 +53,38 @@ function Prediction({ growth, profile }: { growth: Growth; profile: Profile }) {
 
   return (
     <section aria-labelledby="prediction" className={`${card} min-w-0`}>
-      <h2 id="prediction" className="text-lg font-bold tracking-tight">Predicted investment growth</h2>
+      <h2 id="prediction" className="text-lg font-bold tracking-tight">{t('Predicted investment growth', 'Unjuran pertumbuhan pelaburan')}</h2>
       <p className="mt-4 text-3xl font-bold tracking-tight">{money(total)}</p>
-      <p className="text-muted">{selected === 0 ? 'today' : `in ${year}, at age ${age}`}</p>
+      <p className="text-muted">{selected === 0 ? t('today', 'hari ini') : t(`in ${year}, at age ${age}`, `pada tahun ${year}, umur ${age}`)}</p>
       <p className="mt-1 text-sm text-muted">
-        {selected === 0 ? 'What your investments are worth now.' : `About ${money(todaysMoney)} in today’s money.`}
+        {selected === 0 ? t('What your investments are worth now.', 'Nilai pelaburan anda sekarang.') : t(`About ${money(todaysMoney)} in today’s money.`, `Kira-kira ${money(todaysMoney)} mengikut nilai wang hari ini.`)}
       </p>
       <dl className="mt-4 mb-5 max-w-md text-sm tabular-nums">
-        <Part line="bg-own" label="Predicted value" value={total} />
-        <Part line="bg-muted" label={retired ? 'Today’s savings' : 'Today’s savings plus contributions'} value={saved} />
-        <Part label="Added by returns" value={total - saved} />
+        <Part line="bg-own" label={t('Predicted value', 'Nilai unjuran')} value={total} />
+        <Part line="bg-muted" label={retired ? t('Today’s savings', 'Simpanan hari ini') : t('Today’s savings plus contributions', 'Simpanan hari ini dan caruman')} value={saved} />
+        <Part label={t('Added by returns', 'Hasil pulangan')} value={total - saved} />
       </dl>
       <GrowthChart points={points} selected={selected} onSelect={setPicked} />
-      <p className="mt-2 text-sm text-muted">Move along the graph to see each year. This is an estimate, and real returns go up and down.</p>
+      <p className="mt-2 text-sm text-muted">{t('Move along the graph to see each year. This is an estimate, and real returns go up and down.', 'Gerakkan jari atau tetikus pada graf untuk melihat setiap tahun. Ini anggaran, dan pulangan sebenar turun naik.')}</p>
       <InfoPopup
-        title="How this is worked out"
-        text="Each investment grows by its own yearly return, and the graph adds them together."
+        title={t('How this is worked out', 'Cara ini dikira')}
+        text={t('Each investment grows by its own yearly return, and the graph adds them together.', 'Setiap pelaburan berkembang mengikut pulangan tahunannya sendiri, dan graf menjumlahkan semuanya.')}
         details={<Method growth={growth} profile={profile} />}
         className="flex min-h-11 items-center gap-2 font-medium text-accent-ink hover:underline"
       >
-        <Info aria-hidden size={18} /> How this is worked out
+        <Info aria-hidden size={18} /> {t('How this is worked out', 'Cara ini dikira')}
       </InfoPopup>
       <details className="group border-t border-line">
         <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 pt-2 font-medium text-accent-ink">
-          <span><span className="group-open:hidden">Show</span><span className="hidden group-open:inline">Hide</span> every year</span>
+          <span><span className="group-open:hidden">{t('Show', 'Tunjuk')}</span><span className="hidden group-open:inline">{t('Hide', 'Sembunyi')}</span> {t('every year', 'setiap tahun')}</span>
           <ChevronDown aria-hidden size={16} className="transition-transform group-open:rotate-180 motion-reduce:transition-none" />
         </summary>
         <table className="w-full text-right text-sm tabular-nums">
           <thead className="text-muted">
             <tr>
-              <th scope="col" className="py-2 text-left font-medium">Year (age)</th>
-              <th scope="col" className="py-2 font-medium">Without returns</th>
-              <th scope="col" className="py-2 font-medium">Predicted</th>
+              <th scope="col" className="py-2 text-left font-medium">{t('Year (age)', 'Tahun (umur)')}</th>
+              <th scope="col" className="py-2 font-medium">{t('Without returns', 'Tanpa pulangan')}</th>
+              <th scope="col" className="py-2 font-medium">{t('Predicted', 'Unjuran')}</th>
             </tr>
           </thead>
           <tbody>
@@ -113,12 +114,12 @@ function Part({ line, label, value }: { line?: string; label: string; value: num
 
 function Method({ growth, profile }: { growth: Growth; profile: Profile }) {
   const parts: [string, string][] = [
-    ['What’s included', 'Assets you count towards retirement. Loans aren’t taken off here.'],
-    ['Contributions', growth.retired
-      ? 'None, because you’ve reached your retirement age.'
-      : `Your monthly contributions stay the same until you retire at ${profile.retirementAge}.`],
-    ['Returns', 'Each year’s return is added and then earns returns too. You can change each rate in Assets.'],
-    ['Today’s money', `Prices are assumed to rise ${rate(profile.inflationRate)} a year, so the same amount buys less later.`],
+    [t('What’s included', 'Apa yang termasuk'), t('Assets you count towards retirement. Loans aren’t taken off here.', 'Aset yang anda kira untuk persaraan. Pinjaman tidak ditolak di sini.')],
+    [t('Contributions', 'Caruman'), growth.retired
+      ? t('None, because you’ve reached your retirement age.', 'Tiada, kerana anda sudah mencapai umur persaraan.')
+      : t(`Your monthly contributions stay the same until you retire at ${profile.retirementAge}.`, `Caruman bulanan anda kekal sama hingga anda bersara pada umur ${profile.retirementAge}.`)],
+    [t('Returns', 'Pulangan'), t('Each year’s return is added and then earns returns too. You can change each rate in Assets.', 'Pulangan setiap tahun ditambah dan turut menjana pulangan. Anda boleh mengubah setiap kadar dalam Aset.')],
+    [t('Today’s money', 'Nilai wang hari ini'), t(`Prices are assumed to rise ${rate(profile.inflationRate)} a year, so the same amount buys less later.`, `Harga dianggap naik ${rate(profile.inflationRate)} setahun, jadi jumlah yang sama dapat membeli lebih sedikit nanti.`)],
   ]
   return <Explanation parts={parts} />
 }
@@ -127,7 +128,7 @@ function Investments({ growth }: { growth: Growth }) {
   const end = growth.points.at(-1)!
   return (
     <section aria-labelledby="by-investment" className={`${card} min-w-0`}>
-      <h2 id="by-investment" className="text-lg font-bold tracking-tight">Each investment by {end.year}</h2>
+      <h2 id="by-investment" className="text-lg font-bold tracking-tight">{t(`Each investment by ${end.year}`, `Setiap pelaburan menjelang ${end.year}`)}</h2>
       <ul className="mt-3 tabular-nums">
         {growth.investments.toSorted((a, b) => b.later - a.later).map((i) => (
           <li key={i.id} className="border-t border-line py-3 first:border-t-0">
@@ -135,8 +136,8 @@ function Investments({ growth }: { growth: Growth }) {
               <span className="min-w-0 break-words">{i.name}</span>
               <span className="whitespace-nowrap">{money(i.later)}</span>
             </div>
-            <p className="text-sm text-muted">{money(i.now)} now, earning {rate(i.annualReturn)} a year</p>
-            {i.monthly > 0 && <p className="text-sm text-muted">Adding {money(i.monthly)} a month</p>}
+            <p className="text-sm text-muted">{t(`${money(i.now)} now, earning ${rate(i.annualReturn)} a year`, `${money(i.now)} sekarang, pulangan ${rate(i.annualReturn)} setahun`)}</p>
+            {i.monthly > 0 && <p className="text-sm text-muted">{t(`Adding ${money(i.monthly)} a month`, `Tambah ${money(i.monthly)} sebulan`)}</p>}
           </li>
         ))}
       </ul>

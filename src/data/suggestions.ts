@@ -1,3 +1,5 @@
+import type { Words } from '../language'
+
 /**
  * Every suggested value that real-world changes can make out of date.
  * Run `npm run suggestions` to see which are due. To update one, check the source, then change
@@ -15,8 +17,8 @@ export interface Suggestion {
   lookFor: string
   sources: string[]
   /** Shown in the app to explain the value. */
-  title?: string
-  text?: string
+  title?: Words
+  text?: Words
 }
 
 const checked = '2026-12-23'
@@ -26,15 +28,21 @@ export const suggestions = {
     label: 'EPF return', value: '5.5', checked, review: '2027-03-15',
     lookFor: 'EPF dividend for 2026, usually declared in February or March',
     sources: ['https://www.thestar.com.my/news/nation/2026/02/28/epf-declares-615-dividend-for-conventional-savings-for-2025'],
-    title: 'Why 5.5% for EPF?',
-    text: 'EPF paid 5.35% to 6.3% a year from 2021 to 2025, about 5.9% on average. 5.5% is a little lower, to be cautious. Future dividends aren’t guaranteed.',
+    title: { en: 'Why 5.5% for EPF?', ms: 'Kenapa 5.5% untuk KWSP?' },
+    text: {
+      en: 'EPF paid 5.35% to 6.3% a year from 2021 to 2025, about 5.9% on average. 5.5% is a little lower, to be cautious. Future dividends aren’t guaranteed.',
+      ms: 'KWSP membayar 5.35% hingga 6.3% setahun dari 2021 hingga 2025, purata kira-kira 5.9%. 5.5% rendah sedikit, sebagai langkah berhati-hati. Dividen akan datang tidak dijamin.',
+    },
   },
   asbReturn: {
     label: 'ASB return', value: '5', checked, review: '2027-12-31',
     lookFor: 'ASB payout for 2027, usually declared in December',
     sources: ['https://rates.my/asb'],
-    title: 'Why 5% for ASB?',
-    text: 'ASB paid 5.1% to 6% a year from 2022 to 2026, about 5.6% on average. 5% is a little lower, to be cautious. Future payouts aren’t guaranteed.',
+    title: { en: 'Why 5% for ASB?', ms: 'Kenapa 5% untuk ASB?' },
+    text: {
+      en: 'ASB paid 5.1% to 6% a year from 2022 to 2026, about 5.6% on average. 5% is a little lower, to be cautious. Future payouts aren’t guaranteed.',
+      ms: 'ASB membayar 5.1% hingga 6% setahun dari 2022 hingga 2026, purata kira-kira 5.6%. 5% rendah sedikit, sebagai langkah berhati-hati. Bayaran akan datang tidak dijamin.',
+    },
   },
   tabungHajiReturn: {
     label: 'Tabung Haji return', value: '3.1', checked, review: '2027-04-01',
@@ -43,8 +51,11 @@ export const suggestions = {
       'https://www.tabunghaji.gov.my/en/savings/general-info/data-statistics',
       'https://www.freemalaysiatoday.com/category/nation/2026/08/01/tabung-haji-says-profit-distribution-reformed-since-2022',
     ],
-    title: 'Why 3.1% for Tabung Haji?',
-    text: 'Tabung Haji paid 3.1% to 3.5% a year from 2021 to 2025, about 3.2% on average. 3.1% is the lowest of those years, to be cautious. Future payouts aren’t guaranteed.',
+    title: { en: 'Why 3.1% for Tabung Haji?', ms: 'Kenapa 3.1% untuk Tabung Haji?' },
+    text: {
+      en: 'Tabung Haji paid 3.1% to 3.5% a year from 2021 to 2025, about 3.2% on average. 3.1% is the lowest of those years, to be cautious. Future payouts aren’t guaranteed.',
+      ms: 'Tabung Haji membayar 3.1% hingga 3.5% setahun dari 2021 hingga 2025, purata kira-kira 3.2%. 3.1% ialah yang terendah dalam tempoh itu, sebagai langkah berhati-hati. Bayaran akan datang tidak dijamin.',
+    },
   },
   bankReturn: {
     label: 'Bank return', value: '2', checked, review: '2027-06-30',
@@ -79,33 +90,48 @@ export const suggestions = {
     label: 'EPF employee contribution', value: '11', checked, review: '2027-11-01',
     lookFor: 'Changes announced in the yearly Budget, usually in October',
     sources: ['https://www.malaysia.gov.my/en/personas/young-workers/hak-dan-manfaat-pekerja/epf-contribution-as-employees-rights'],
-    text: 'Usually 11%.',
+    text: {
+      en: 'Usually 11%.',
+      ms: 'Biasanya 11%.',
+    },
   },
   employerEpfRate: {
     label: 'EPF employer contribution', value: '13', checked, review: '2027-11-01',
     lookFor: 'Changes to the rates or the RM 5,000 limit in the yearly Budget, usually in October',
     sources: ['https://www.malaysia.gov.my/en/personas/young-workers/hak-dan-manfaat-pekerja/epf-contribution-as-employees-rights'],
-    text: 'Usually 13%, or 12% if you earn over RM 5,000.',
+    text: {
+      en: 'Usually 13%, or 12% if you earn over RM 5,000.',
+      ms: 'Biasanya 13%, atau 12% jika gaji anda melebihi RM 5,000.',
+    },
   },
   retirementAge: {
     label: 'Retirement age', value: '55', checked, review: '2027-11-01',
     lookFor: 'Changes to the EPF full withdrawal age or the minimum retirement age',
     sources: ['https://www.stashaway.my/r/complete-guide-epf-withdrawal'],
-    title: 'Why 55?',
-    text: 'You can withdraw all your EPF savings at 55. Most employers must let you work until 60, so enter a later age if you plan to.',
+    title: { en: 'Why 55?', ms: 'Kenapa 55?' },
+    text: {
+      en: 'You can withdraw all your EPF savings at 55. Most employers must let you work until 60, so enter a later age if you plan to.',
+      ms: 'Anda boleh mengeluarkan semua simpanan KWSP pada umur 55. Kebanyakan majikan mesti membenarkan anda bekerja hingga 60, jadi masukkan umur yang lebih lewat jika itu rancangan anda.',
+    },
   },
   inflationRate: {
     label: 'Inflation', value: '2.5', checked, review: '2027-02-15',
     lookFor: 'Inflation for 2026, published by the Department of Statistics in January',
     sources: ['https://www.focus-economics.com/country-indicator/Malaysia/inflation/', 'https://www.worlddata.info/asia/malaysia/inflation-rates.php'],
-    title: 'Why 2.5%?',
-    text: 'Prices in Malaysia rose about 2% a year over the ten years to 2024, and 2.9% a year since 1960. 2.5% is in between.',
+    title: { en: 'Why 2.5%?', ms: 'Kenapa 2.5%?' },
+    text: {
+      en: 'Prices in Malaysia rose about 2% a year over the ten years to 2024, and 2.9% a year since 1960. 2.5% is in between.',
+      ms: 'Harga barang di Malaysia naik kira-kira 2% setahun dalam sepuluh tahun hingga 2024, dan 2.9% setahun sejak 1960. 2.5% berada di antaranya.',
+    },
   },
   passiveIncomeRate: {
     label: 'Passive income rate', value: '4', checked, review: '2027-12-31',
     lookFor: 'Withdrawal guidance in the latest EPF Belanjawanku guide',
     sources: ['https://www.malaymail.com/news/malaysia/2024/12/17/how-much-do-malaysians-need-to-retire-comfortably-heres-a-complete-guide/159854'],
-    title: 'Why 4%?',
-    text: 'EPF’s spending guide suggests 4%, and it suits savings mostly in EPF or ASB. Try 3.5% for a mix of a few investment instruments. A higher rate makes your results look better, but your money may run out sooner.',
+    title: { en: 'Why 4%?', ms: 'Kenapa 4%?' },
+    text: {
+      en: 'EPF’s spending guide suggests 4%, and it suits savings mostly in EPF or ASB. Try 3.5% for a mix of a few investment instruments. A higher rate makes your results look better, but your money may run out sooner.',
+      ms: 'Panduan perbelanjaan KWSP mencadangkan 4%, dan ia sesuai jika kebanyakan simpanan anda dalam KWSP atau ASB. Cuba 3.5% untuk campuran beberapa jenis pelaburan. Kadar lebih tinggi menjadikan keputusan nampak lebih baik, tetapi wang anda mungkin habis lebih awal.',
+    },
   },
 } satisfies Record<string, Suggestion>

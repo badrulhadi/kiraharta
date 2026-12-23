@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { assets } from '../../data/sample'
 import { parseAmount, parseRate } from '../../forms/parse'
-import { assetSchema, emptyForm, isCarOrProperty, presets, returnInfo, toForm } from './assetForm'
+import { assetPresets, assetSchema, emptyForm, isCarOrProperty, returnInfo, toForm } from './assetForm'
 
 it('reads amounts the way people type them', () => {
   expect(['50000', 'RM 50,000.50', ' rm1,000 ', '0'].map(parseAmount)).toEqual([50000, 50000.5, 1000, 0])
@@ -36,12 +36,12 @@ it('works out contributions from salary only for EPF', () => {
 })
 
 it('has valid presets once a balance is entered', () => {
-  for (const p of presets) expect(assetSchema.safeParse({ ...p, balance: '1' }).success).toBe(true)
+  for (const p of assetPresets()) expect(assetSchema.safeParse({ ...p, balance: '1' }).success).toBe(true)
 })
 
 it('explains the suggested return, matching the preset', () => {
   for (const name of ['EPF', 'ASB', 'Tabung Haji']) {
-    const preset = presets.find((p) => p.name === name)!
+    const preset = assetPresets().find((p) => p.name === name)!
     expect(returnInfo(name)?.title).toBe(`Why ${preset.annualReturn}% for ${name}?`)
   }
   expect(['kwsp', 'my asb', 'ASB 2', 'ASB2', 'Bank', ''].map((name) => Boolean(returnInfo(name)))).toEqual([true, true, false, false, false, false])

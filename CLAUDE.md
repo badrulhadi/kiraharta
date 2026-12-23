@@ -28,12 +28,16 @@ Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds and p
 
 ## Architecture
 
-Dependencies point one way: `features` → `forms` → `data` → `domain`. `format.ts` holds pure text formatting that any layer can use.
+Dependencies point one way: `features` → `forms` → `data` → `domain`. `format.ts` (text formatting) and `language.ts` (`t('English', 'Malay')`) can be used by any layer.
 
 - **`src/domain`**: pure calculations with no React or storage. Functions take the date as an argument, never reading the clock, so tests are repeatable.
 - **`src/data/db.ts`**: the only module that knows storage is Dexie (IndexedDB), so it can be replaced for a mobile app. Screens read through `useRecords()`, which returns `undefined` while loading and `null` when the browser blocks storage. `App.tsx` handles both and passes `records` down.
 - **`src/data/local.ts`**: small settings in localStorage, such as the theme. Add new keys to its `Key` type, and decide whether Clear all data (`Backup.tsx`) should remove them.
 - **`src/features/*`**: one folder per screen. There is no router: `useScreen.ts` holds the current screen, and `go(screen)` switches, updates the browser's history and scrolls to the top.
+
+### Language
+
+Every text the user sees must be in both languages, side by side: `t('English', 'Malay')`. Call it while rendering or handling an event, not in module constants, which would keep the first language. Level, group and screen IDs stay in English in the code, and `levelName`, `groupName` and `title` give what is shown. Use the Malay terms listed in section 2 of the spec.
 
 ### Data rules
 

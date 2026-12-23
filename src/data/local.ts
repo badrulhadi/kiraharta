@@ -2,7 +2,7 @@
  * Small settings kept in localStorage, apart from the user's records.
  * Storage can be blocked. Then nothing is remembered, but the app still works.
  */
-type Key = 'theme' | 'last-backup' | 'guide-hidden' | 'no-loans'
+type Key = 'theme' | 'language' | 'last-backup' | 'guide-hidden' | 'no-loans'
 
 export function readLocal(key: Key): string | null {
   try {

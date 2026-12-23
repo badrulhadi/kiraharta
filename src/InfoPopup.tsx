@@ -1,5 +1,6 @@
 import { ExternalLink } from 'lucide-react'
 import { type ReactNode, useId } from 'react'
+import { t } from './language'
 import { plainButton, primaryButton } from './ui'
 
 export interface Info {
@@ -49,10 +50,10 @@ export function InfoPopup({ title, text, note, link, details, label, className, 
         <div className="mt-4 flex flex-wrap gap-3">
           {link && (
             <a href={link.url} target="_blank" rel="noopener noreferrer" className={primaryButton}>
-              {link.text} <ExternalLink aria-hidden size={16} /><span className="sr-only">(opens in a new tab)</span>
+              {link.text} <ExternalLink aria-hidden size={16} /><span className="sr-only">{t('(opens in a new tab)', '(dibuka dalam tab baharu)')}</span>
             </a>
           )}
-          <button type="button" popoverTarget={id} popoverTargetAction="hide" className={plainButton}>Close</button>
+          <button type="button" popoverTarget={id} popoverTargetAction="hide" className={plainButton}>{t('Close', 'Tutup')}</button>
         </div>
       </div>
     </>

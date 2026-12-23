@@ -13,7 +13,7 @@ Kira Harta is a personal wealth calculator for people in Malaysia. It answers fo
 - How could my investments grow?
 - What passive income could I have when I retire?
 
-It is a responsive web app for one person, in English and ringgit. It has no account and no backend.
+It is a responsive web app for one person, in English and Bahasa Melayu, using ringgit. It has no account and no backend.
 
 **Left out on purpose:** cash flow tracking, net worth history, backup reminders, and any overall health grade. One combined grade would hide weak scores and has no agreed formula.
 
@@ -31,13 +31,27 @@ It is a responsive web app for one person, in English and ringgit. It has no acc
 | Passive income rate | Share of investments taken as income each year |
 | Today's money | A future amount with inflation removed |
 
+### Malay terms
+
+Use these words so every screen matches:
+
+| English | Malay | English | Malay |
+|---|---|---|---|
+| Net worth | Nilai bersih kekayaan | Contribution | Caruman |
+| Liquid | Cair | Instalment | Ansuran |
+| Expenses | Perbelanjaan | Flat rate | Kadar rata |
+| Passive income | Pendapatan pasif | Reducing balance | Baki berkurangan |
+| Gross, net salary | Gaji kasar, gaji bersih | Backup, restore | Sandaran, pulihkan |
+| Weak, Fair, Strong, Excellent | Lemah, Sederhana, Kukuh, Cemerlang | Growth (the screen) | Unjuran |
+
 ## 3. Screens
 
 There is no router. `useScreen.ts` holds the current screen and ties it to the browser's history. Back returns to Overview from any other screen, then leaves the app. Tabs are at the bottom on phones and in a sidebar from 64rem wide. The logo and name are in the header on phones and in the sidebar on larger screens.
 
 Every screen also has:
 
-- **The dark mode switch.** The app follows the device until the user chooses, then remembers that choice. Clearing all data keeps it.
+- **The language button.** It names the language it switches to: BM or EN. The first visit uses the browser's language, Malay if that is Malay and English otherwise, and then the user's choice is remembered. Switching keeps the screen and unsaved profile edits.
+- **The dark mode switch.** On phones it shows only the icon. The app follows the device until the user chooses, then remembers that choice.
 - **"Private: your data stays in this browser",** which opens an explanation.
 - **A message instead of the content** when the browser blocks storage, which private browsing can cause.
 
@@ -226,11 +240,11 @@ The "matches the spreadsheet" tests protect everything else.
 
 - Records are in IndexedDB, database `kiraharta`, through Dexie. `src/data/db.ts` is the only file that touches it.
 - Small settings are in `localStorage`, through `src/data/local.ts`. `index.html` also reads the theme before the page first shows.
-- Those settings are the theme (`theme`), the last backup date (`last-backup`) and the Get started choices (`guide-hidden`, `no-loans`).
-- **Clear all data** removes everything above except the theme.
+- Those settings are the theme (`theme`), the language (`language`), the last backup date (`last-backup`) and the Get started choices (`guide-hidden`, `no-loans`).
+- **Clear all data** removes everything above except the theme and language.
 - The app asks the browser to keep its data, but the browser can refuse.
 - Nothing entered in the app is sent anywhere. The one outside link is payroll.my, which opens in a new tab.
-- Backups are unencrypted JSON files. Restoring replaces everything in one step or changes nothing, and damaged or newer files, or files over 5 MB, are refused. The theme and Get started choices aren't in the file.
+- Backups are unencrypted JSON files. Restoring replaces everything in one step or changes nothing, and damaged or newer files, or files over 5 MB, are refused. The theme, language and Get started choices aren't in the file.
 
 | Version | Current | Last change |
 |---|---|---|
@@ -274,7 +288,7 @@ On Android, the app shares its data with the browser that installed it. On iPhon
 - Colours come from the tokens in `src/index.css`. Blue is what you own and orange is what you owe.
 - Grades always show an icon and a word, never colour alone.
 - Longer explanations go in a pop-up (`InfoPopup`), with one short line on the page.
-- Wording is plain, with the standard term available for anyone who wants to look it up.
+- Wording is plain, with the standard term available for anyone who wants to look it up. In Malay, the English term follows in brackets.
 - Projections say they are estimates, and which year's prices they use.
 
 ## 9. How to make common changes
@@ -286,9 +300,13 @@ On Android, the app shares its data with the browser that installed it. On iPhon
 4. Add a Dexie version in `data/db.ts` if existing records need a value.
 5. Test that a record is unchanged after opening and saving, and after backing up and restoring.
 
+**Add or change text:** write both languages together, as `t('English', 'Malay')` from `src/language.ts`. Call it while drawing or handling an event, never in a constant made when the file loads, or it won't follow the switch. Longer-lived text, such as in `suggestions.ts`, is stored as `{ en, ms }`.
+
+**Add an asset preset:** its name must work with `isEpf`, `isCarOrProperty` and `returnInfo` in both languages. A test checks this.
+
 **Add a health score:** add it to `healthMetrics` with its limits as a constant, so scoring, advice and the pop-up share them.
 
-**Update a suggested rate:** run `npm run suggestions`, check the source, then change `value`, `text`, `checked` and `review` together. Saved records keep their own rates.
+**Update a suggested rate:** run `npm run suggestions`, check the source, then change `value`, both languages of `title` and `text`, `checked` and `review` together. Saved records keep their own rates.
 
 **Add a screen:** create a folder in `features`, then add it to `screens` and the page in `App.tsx`.
 
@@ -298,9 +316,9 @@ On Android, the app shares its data with the browser that installed it. On iPhon
 
 ## 10. Tests
 
-`npm test` runs the calculation, form, backup and suggestion tests. There are no screen tests, so check these by hand after a visual change:
+`npm test` runs the calculation, form, backup, suggestion and language tests. There are no screen tests, so check these by hand after a visual change:
 
-- 375px and 1280px wide, in light and dark mode
+- 375px and 1280px wide, in light and dark mode, in both languages
 - A new user's path: Get started, then no profile, no assets, and no loans
 - Adding, editing and deleting an asset and a loan
 - Forms on a real iPhone, where Safari scrolls differently
@@ -314,6 +332,8 @@ On Android, the app shares its data with the browser that installed it. On iPhon
 - **EPF contributions use the profile's rates** on the whole salary. The employer rate isn't adjusted when salary passes RM 5,000.
 - **Flat-rate balances include future interest,** so settling early may cost less.
 - **Dates are read when a screen opens,** so a page left open overnight shows the day before.
+- **Names already saved aren't translated.** A preset saved as "Car" stays "Car" in Malay.
+- **The installed app's description and the page description for search engines are in English only.**
 - **Back closes an open form** and drops what was typed, instead of only closing the form.
 - **The nickname is saved but not shown anywhere.**
 

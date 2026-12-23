@@ -8,7 +8,8 @@ import type { Asset, Profile } from '../../domain/types'
 import { money } from '../../format'
 import { Check, Field, Presets } from '../../forms/fields'
 import { FormDialog } from '../../forms/FormDialog'
-import { type AssetForm, assetSchema, emptyForm, isCarOrProperty, isEpf, presets, returnInfo, toForm } from './assetForm'
+import { t } from '../../language'
+import { type AssetForm, assetPresets, assetSchema, emptyForm, isCarOrProperty, isEpf, returnInfo, toForm } from './assetForm'
 
 export function AssetDialog({ asset, profile, onClose }: { asset: Asset | null; profile: Profile | null; onClose: () => void }) {
   const { register, handleSubmit, watch, reset, getValues, setFocus, formState } = useForm<AssetForm, unknown, z.output<typeof assetSchema>>({
@@ -27,8 +28,8 @@ export function AssetDialog({ asset, profile, onClose }: { asset: Asset | null; 
 
   return (
     <FormDialog
-      title={asset ? `Edit ${asset.name}` : 'Add asset'}
-      submitLabel={asset ? 'Save' : 'Add asset'}
+      title={asset ? t(`Edit ${asset.name}`, `Edit ${asset.name}`) : t('Add asset', 'Tambah aset')}
+      submitLabel={asset ? t('Save', 'Simpan') : t('Add asset', 'Tambah aset')}
       existing={asset ? { name: asset.name, remove: () => deleteAsset(asset.id) } : undefined}
       onClose={onClose}
       onSubmit={(attempt) =>
@@ -39,7 +40,7 @@ export function AssetDialog({ asset, profile, onClose }: { asset: Asset | null; 
     >
       {!asset && (
         <Presets
-          options={presets}
+          options={assetPresets()}
           current={name}
           onPick={(preset) => {
             // Focus first: reset forgets the inputs until the next render.
@@ -49,36 +50,36 @@ export function AssetDialog({ asset, profile, onClose }: { asset: Asset | null; 
         />
       )}
       <div className="mt-5 space-y-4">
-        <Field label="Name" error={errors.name?.message} maxLength={60} {...register('name')} />
-        <Field label={locked ? 'Current market value (RM)' : 'Current balance or value (RM)'} error={errors.balance?.message} amount {...register('balance')} />
+        <Field label={t('Name', 'Nama')} error={errors.name?.message} maxLength={60} {...register('name')} />
+        <Field label={locked ? t('Current market value (RM)', 'Nilai pasaran semasa (RM)') : t('Current balance or value (RM)', 'Baki atau nilai semasa (RM)')} error={errors.balance?.message} amount {...register('balance')} />
         {locked ? (
           // Not registered, so the form keeps the real choices in case the name changes.
           <>
-            <Check key="liquid-off" label="Liquid" hint="Off, because a car or property takes time to sell." checked={false} readOnly disabled />
-            <Check key="investment-off" label="Count towards retirement" hint="Off, because only savings and investments count." checked={false} readOnly disabled />
+            <Check key="liquid-off" label={t('Liquid', 'Cair')} hint={t('Off, because a car or property takes time to sell.', 'Dimatikan, kerana kereta atau hartanah mengambil masa untuk dijual.')} checked={false} readOnly disabled />
+            <Check key="investment-off" label={t('Count towards retirement', 'Kira untuk persaraan')} hint={t('Off, because only savings and investments count.', 'Dimatikan, kerana hanya simpanan dan pelaburan dikira.')} checked={false} readOnly disabled />
           </>
         ) : (
           <>
-            <Check key="liquid" label="Liquid" hint="You could turn it into cash within days." {...register('liquid')} />
-            <Check key="investment" label="Count towards retirement" hint="For savings and investments that grow." {...register('investment')} />
+            <Check key="liquid" label={t('Liquid', 'Cair')} hint={t('You could turn it into cash within days.', 'Boleh ditukar kepada tunai dalam beberapa hari.')} {...register('liquid')} />
+            <Check key="investment" label={t('Count towards retirement', 'Kira untuk persaraan')} hint={t('For savings and investments that grow.', 'Untuk simpanan dan pelaburan yang berkembang.')} {...register('investment')} />
           </>
         )}
         {investment && !locked && (
           <div className="space-y-4 border-l-2 border-line pl-4">
-            <Field label="Average return a year (%)" hint="Use the latest dividend or profit rate you know." info={returnInfo(name)} error={errors.annualReturn?.message} inputMode="decimal" {...register('annualReturn')} />
+            <Field label={t('Average return a year (%)', 'Purata pulangan setahun (%)')} hint={t('Use the latest dividend or profit rate you know.', 'Guna kadar dividen atau keuntungan terkini yang anda tahu.')} info={returnInfo(name)} error={errors.annualReturn?.message} inputMode="decimal" {...register('annualReturn')} />
             {epf && (
               <Check
-                label="Work out my monthly contribution from salary"
+                label={t('Work out my monthly contribution from salary', 'Kira caruman bulanan saya daripada gaji')}
                 hint={
                   profile
-                    ? `Your share plus your employer’s: ${money(monthlyContribution({ monthlyContribution: 'epf' }, profile))} a month.`
-                    : 'Your share plus your employer’s. Add your salary in Profile to see the amount.'
+                    ? t(`Your share plus your employer’s: ${money(monthlyContribution({ monthlyContribution: 'epf' }, profile))} a month.`, `Bahagian anda dan majikan: ${money(monthlyContribution({ monthlyContribution: 'epf' }, profile))} sebulan.`)
+                    : t('Your share plus your employer’s. Add your salary in Profile to see the amount.', 'Bahagian anda dan majikan. Masukkan gaji anda dalam Profil untuk melihat jumlahnya.')
                 }
                 {...register('fromSalary')}
               />
             )}
             {!(epf && fromSalary) && (
-              <Field label="Monthly contribution (RM)" error={errors.monthlyContribution?.message} amount {...register('monthlyContribution')} />
+              <Field label={t('Monthly contribution (RM)', 'Caruman bulanan (RM)')} error={errors.monthlyContribution?.message} amount {...register('monthlyContribution')} />
             )}
           </div>
         )}

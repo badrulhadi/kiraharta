@@ -18,6 +18,6 @@ it('has a usable value and review date for each suggestion', () => {
 
 it('explains the value it suggests', () => {
   for (const s of all) {
-    for (const words of [s.title, s.text]) if (words) expect(words, s.label).toMatch(new RegExp(`(?<![\\d.])${s.value.replace('.', '\\.')}(?![\\d.]*\\d)`))
+    for (const words of [s.title?.en, s.title?.ms, s.text?.en, s.text?.ms]) if (words) expect(words, s.label).toMatch(new RegExp(`(?<![\\d.])${s.value.replace('.', '\\.')}(?![\\d.]*\\d)`))
   }
 })

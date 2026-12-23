@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { monthlyContribution } from '../../domain/finance'
 import type { Asset, Profile } from '../../domain/types'
 import { money, rate } from '../../format'
+import { t } from '../../language'
 import { card, primaryButton } from '../../ui'
 import { AssetDialog } from './AssetDialog'
 
@@ -14,25 +15,25 @@ export function AssetsScreen({ assets, profile }: { assets: Asset[]; profile: Pr
 
   return (
     <>
-      <section aria-label="Total assets" className={`${card} blend-soft flex flex-wrap items-center justify-between gap-4`}>
+      <section aria-label={t('Total assets', 'Jumlah aset')} className={`${card} blend-soft flex flex-wrap items-center justify-between gap-4`}>
         <div>
-          <h2 className="font-medium text-muted">Total assets</h2>
+          <h2 className="font-medium text-muted">{t('Total assets', 'Jumlah aset')}</h2>
           <p className="mt-1 text-4xl font-bold tracking-tight">{money(total(assets))}</p>
         </div>
         <button type="button" className={primaryButton} onClick={() => setEditing('new')}>
-          <Plus aria-hidden size={18} /> Add asset
+          <Plus aria-hidden size={18} /> {t('Add asset', 'Tambah aset')}
         </button>
       </section>
 
       {assets.length === 0 ? (
         <div className={`${card} mt-4 xl:mt-5`}>
-          <h2 className="text-lg font-bold tracking-tight">No assets yet</h2>
-          <p className="mt-1 max-w-prose text-muted">Start with EPF or your main savings account. Then update the balances about once a month.</p>
+          <h2 className="text-lg font-bold tracking-tight">{t('No assets yet', 'Belum ada aset')}</h2>
+          <p className="mt-1 max-w-prose text-muted">{t('Start with EPF or your main savings account. Then update the balances about once a month.', 'Mulakan dengan KWSP atau akaun simpanan utama anda. Kemudian kemas kini baki kira-kira sebulan sekali.')}</p>
         </div>
       ) : (
         <div className="mt-4 grid items-start gap-4 lg:grid-cols-2 xl:mt-5 xl:gap-5">
-          <Group title="Liquid" hint="Money you can reach within days" assets={sorted.filter((a) => a.liquid)} profile={profile} onEdit={setEditing} />
-          <Group title="Non-liquid" hint="Locked away, or slow to sell" assets={sorted.filter((a) => !a.liquid)} profile={profile} onEdit={setEditing} />
+          <Group title={t('Liquid', 'Cair')} hint={t('Money you can reach within days', 'Wang yang boleh dicapai dalam beberapa hari')} assets={sorted.filter((a) => a.liquid)} profile={profile} onEdit={setEditing} />
+          <Group title={t('Non-liquid', 'Tidak cair')} hint={t('Locked away, or slow to sell', 'Terkunci, atau lambat untuk dijual')} assets={sorted.filter((a) => !a.liquid)} profile={profile} onEdit={setEditing} />
         </div>
       )}
 
@@ -54,7 +55,7 @@ function Group({ title, hint, assets, profile, onEdit }: GroupProps) {
       </div>
       <p className="text-sm text-muted">{hint}</p>
       {assets.length === 0 ? (
-        <p className="mt-4 border-t border-line pt-4 text-muted">Nothing here yet</p>
+        <p className="mt-4 border-t border-line pt-4 text-muted">{t('Nothing here yet', 'Belum ada apa-apa di sini')}</p>
       ) : (
         <ul className="mt-3">
           {assets.map((asset) => (
@@ -76,8 +77,11 @@ function Group({ title, hint, assets, profile, onEdit }: GroupProps) {
 }
 
 function describe(asset: Asset, profile: Profile | null) {
-  if (!asset.investment) return 'Not counted towards retirement'
-  if (asset.monthlyContribution === 'epf' && !profile) return `${rate(asset.annualReturn)} a year, contribution needs your salary`
+  if (!asset.investment) return t('Not counted towards retirement', 'Tidak dikira untuk persaraan')
+  if (asset.monthlyContribution === 'epf' && !profile) return t(`${rate(asset.annualReturn)} a year, contribution needs your salary`, `${rate(asset.annualReturn)} setahun, caruman memerlukan gaji anda`)
   const monthly = profile ? monthlyContribution(asset, profile) : Number(asset.monthlyContribution)
-  return `${rate(asset.annualReturn)} a year${monthly > 0 ? `, adding ${money(monthly)} a month` : ''}`
+  const yearly = rate(asset.annualReturn)
+  return monthly > 0
+    ? t(`${yearly} a year, adding ${money(monthly)} a month`, `${yearly} setahun, tambah ${money(monthly)} sebulan`)
+    : t(`${yearly} a year`, `${yearly} setahun`)
 }

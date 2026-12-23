@@ -28,7 +28,7 @@ it('rejects zero loans and impossible or future dates', () => {
 })
 
 it('leaves only loan-specific details for the user to fill in', () => {
-  for (const preset of loanPresets.slice(0, 3)) {
+  for (const preset of loanPresets().slice(0, 3)) {
     expect(loanSchema.safeParse({ ...preset, principal: '1000', startDate: '2020-01-01' }).success).toBe(true)
   }
 })
