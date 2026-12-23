@@ -315,7 +315,7 @@ On Android, the app shares its data with the browser that installed it. On iPhon
 
 **Add more profiles:** replace the fixed `PROFILE_ID`, choose a profile in `useRecords`, and stop backups from changing every owner to `'me'`.
 
-**Release:** push to `main`. GitHub tests, builds and publishes the site, and stops if a test fails. GitHub lets browsers reuse the page for about 10 minutes, so a new version can take that long to show. When a change converts saved data, back up from Profile first.
+**Release:** push to `main`. Cloudflare Pages tests, builds and publishes the site to https://kiraharta.pages.dev, and stops if a test fails. Browsers check for a new version each time the page loads. Saved data belongs to the address, so moving to another one means backing up and restoring. When a change converts saved data, back up from Profile first.
 
 ## 10. Tests
 

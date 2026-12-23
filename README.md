@@ -40,7 +40,15 @@ Everything is saved in the browser you use, so another browser or device starts 
 
 ## Release
 
-Pushing to `main` tests, builds and publishes the site to GitHub Pages. In the repository's settings, Pages must use **GitHub Actions** as its source.
+Pushing to `main` makes Cloudflare Pages test, build and publish the site to https://kiraharta.pages.dev. If a test fails, the current version stays up. The project's settings in Cloudflare are:
+
+| Setting | Value |
+|---|---|
+| Production branch | `main` |
+| Build command | `npm test && npm run build` |
+| Build output directory | `dist` |
+| Root directory | Empty |
+| Environment variable | `NODE_VERSION` = `26` |
 
 ## Built with
 

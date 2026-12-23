@@ -22,7 +22,7 @@ const screens = [
   { id: 'Profile', icon: UserRound },
 ] as const
 
-// Relative, because GitHub Pages serves the app from a subfolder.
+// Relative, so the app also works from a subfolder.
 const logo = `${import.meta.env.BASE_URL}icon.svg`
 
 const ids = screens.map(({ id }) => id)

@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  // Relative paths work under any GitHub Pages address or a custom domain.
+  // Relative paths work at any address, including a subfolder.
   base: './',
   plugins: [react(), tailwindcss()],
 })

@@ -24,7 +24,9 @@ If the page goes blank after dependencies change, restart the dev server. Vite's
 
 ## Deployment
 
-Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds and publishes `dist/` to GitHub Pages. `base: './'` in `vite.config.ts` keeps asset paths relative because Pages serves the app from a subfolder. Don't use paths starting with `/` for assets, except in `index.html`, where Vite makes them relative.
+Pushing to `main` makes Cloudflare Pages test, build and publish `dist/` to https://kiraharta.pages.dev. Its settings are in the Cloudflare dashboard and listed in `README.md`. Browsers keep saved data per address, so changing the address leaves users' data behind.
+
+`base: './'` in `vite.config.ts` keeps asset paths relative, so the app also works from a subfolder. Don't use paths starting with `/` for assets, except in `index.html`, where Vite makes them relative.
 
 ## Architecture
 
