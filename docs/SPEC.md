@@ -52,7 +52,7 @@ Every screen also has:
 
 - **The language button.** It names the language it switches to: BM or EN. The first visit uses the browser's language, Malay if that is Malay and English otherwise, and then the user's choice is remembered. Switching keeps the screen and unsaved profile edits.
 - **The dark mode switch.** On phones it shows only the icon. The app follows the device until the user chooses, then remembers that choice.
-- **"Private: your data stays in this browser",** which opens an explanation.
+- **"Private: your data stays in this browser",** which opens an explanation. It also says that visits are counted. Cloudflare Web Analytics does this, switched on in the Cloudflare dashboard, with no code in the app. It uses no cookies and gets nothing the user enters.
 - **A message instead of the content** when the browser blocks storage, which private browsing can cause.
 
 ### Overview (`features/overview`)

@@ -82,8 +82,8 @@ export function App() {
         <InfoPopup
           title={t('Your data stays with you', 'Data anda kekal dengan anda')}
           text={t(
-            'Kira Harta has no account and no server for your data. What you enter is saved only in this browser and isn’t sent to anyone. Anyone who can use this browser can see it, and clearing the browser’s data deletes it, so keep a backup.',
-            'Kira Harta tiada akaun dan tiada pelayan untuk data anda. Apa yang anda masukkan disimpan dalam pelayar ini sahaja dan tidak dihantar kepada sesiapa. Sesiapa yang boleh menggunakan pelayar ini boleh melihatnya, dan mengosongkan data pelayar akan memadamnya, jadi buatlah sandaran.',
+            'Kira Harta has no account and no server for your data. What you enter is saved only in this browser and isn’t sent to anyone. Anyone who can use this browser can see it, and clearing the browser’s data deletes it, so keep a backup. Visits are counted to see how much the app is used. That never includes what you enter.',
+            'Kira Harta tiada akaun dan tiada pelayan untuk data anda. Apa yang anda masukkan disimpan dalam pelayar ini sahaja dan tidak dihantar kepada sesiapa. Sesiapa yang boleh menggunakan pelayar ini boleh melihatnya, dan mengosongkan data pelayar akan memadamnya, jadi buatlah sandaran. Lawatan dikira untuk mengetahui sejauh mana aplikasi ini digunakan. Kiraan ini tidak termasuk apa yang anda masukkan.',
           )}
           className="mb-2 flex min-h-11 items-center gap-2 text-left text-sm text-muted hover:text-ink"
         >

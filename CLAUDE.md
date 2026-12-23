@@ -82,7 +82,7 @@ The `lg` breakpoint switches between bottom tabs and the sidebar. On phones the 
 ## Product decisions
 
 - Health scores use plain names, with the spreadsheet's three groups as headings and its standard term in each score's pop-up. They keep one four-level scale instead of the spreadsheet's grades.
-- Every screen says that data stays in this browser (`App.tsx`). Before adding anything that sends data out, such as analytics or error reporting, ask the user and correct that note.
+- Every screen says that data stays in this browser (`App.tsx`). Before adding anything that sends data out, such as analytics or error reporting, ask the user and correct that note. Cloudflare Web Analytics counts visits, which the note mentions.
 - No backup reminder on Overview. The user removed it. The last backup date shows in Profile.
 - Get started on Overview must never bother existing users. It shows only without an asset or a profile, and can be hidden.
 - No offline support for now, because the user releases often. See the spec's open decisions before adding it.
