@@ -21,6 +21,12 @@ export function ThemeSwitch() {
     return () => device.removeEventListener('change', follow)
   }, [])
 
+  useEffect(() => {
+    // Colours the phone's status bar to match the page.
+    const page = getComputedStyle(root).getPropertyValue('--page').trim()
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', page)
+  }, [dark])
+
   const toggle = () => {
     apply(!dark)
     try {

@@ -10,6 +10,7 @@ import { Field } from '../../forms/fields'
 import { suggestionInfo } from '../../forms/suggestionInfo'
 import { card, primaryButton } from '../../ui'
 import { Backup } from './Backup'
+import { Install } from './Install'
 import { emptyProfile, type ProfileForm, profileSchema, toProfileForm } from './profileForm'
 
 /** Edits not yet saved. The app holds them so switching screens doesn't lose them. */
@@ -101,14 +102,17 @@ export function ProfileScreen({ records, draft }: { records: Records; draft: Pro
           </p>
         </div>
       </form>
-      <Backup
-        records={records}
-        onReplaced={() => {
-          draft.current = null
-          setReplaced((n) => n + 1)
-          setStatus('idle')
-        }}
-      />
+      <div className="grid min-w-0 gap-4 xl:gap-5">
+        <Backup
+          records={records}
+          onReplaced={() => {
+            draft.current = null
+            setReplaced((n) => n + 1)
+            setStatus('idle')
+          }}
+        />
+        <Install />
+      </div>
     </div>
   )
 }

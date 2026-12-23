@@ -24,7 +24,7 @@ If the page goes blank after dependencies change, restart the dev server. Vite's
 
 ## Deployment
 
-Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds and publishes `dist/` to GitHub Pages. `base: './'` in `vite.config.ts` keeps asset paths relative because Pages serves the app from a subfolder. Don't use paths starting with `/` for assets.
+Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds and publishes `dist/` to GitHub Pages. `base: './'` in `vite.config.ts` keeps asset paths relative because Pages serves the app from a subfolder. Don't use paths starting with `/` for assets, except in `index.html`, where Vite makes them relative.
 
 ## Architecture
 
@@ -32,7 +32,7 @@ Dependencies point one way: `features` → `forms` → `data` → `domain`. `for
 
 - **`src/domain`**: pure calculations with no React or storage. Functions take the date as an argument, never reading the clock, so tests are repeatable.
 - **`src/data/db.ts`**: the only module that knows storage is Dexie (IndexedDB), so it can be replaced for a mobile app. Screens read through `useRecords()`, which returns `undefined` while loading and `null` when the browser blocks storage. `App.tsx` handles both and passes `records` down.
-- **`src/features/*`**: one folder per screen. There is no router: `App.tsx` holds the current screen, and `go(screen)` switches and scrolls to the top.
+- **`src/features/*`**: one folder per screen. There is no router: `useScreen.ts` holds the current screen, and `go(screen)` switches, updates the browser's history and scrolls to the top.
 
 ### Data rules
 

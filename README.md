@@ -12,6 +12,8 @@ Your data stays in your browser. There is no account and no server.
 - **Growth:** a graph of what your investments could be worth each year until you retire
 - **Profile:** your salary, expenses and retirement assumptions, plus backup and restore
 
+You can install it like an app on Android and iPhone. The steps are in Profile.
+
 Projections are estimates, not financial advice.
 
 ## Run it

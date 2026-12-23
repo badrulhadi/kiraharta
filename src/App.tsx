@@ -1,5 +1,5 @@
 import { Landmark, LayoutDashboard, LockKeyhole, TrendingUp, UserRound, WalletCards } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { useRecords } from './data/db'
 import { AssetsScreen } from './features/assets/AssetsScreen'
 import { GrowthScreen } from './features/growth/GrowthScreen'
@@ -8,6 +8,7 @@ import { OverviewScreen } from './features/overview/OverviewScreen'
 import { type ProfileDraft, ProfileScreen } from './features/profile/ProfileScreen'
 import { InfoPopup } from './InfoPopup'
 import { ThemeSwitch } from './ThemeSwitch'
+import { useScreen } from './useScreen'
 
 const screens = [
   { id: 'Overview', icon: LayoutDashboard },
@@ -18,18 +19,13 @@ const screens = [
   { id: 'Profile', icon: UserRound },
 ] as const
 
-type Screen = (typeof screens)[number]['id']
+const ids = screens.map(({ id }) => id)
 
 export function App() {
-  const [screen, setScreen] = useState<Screen>('Overview')
+  const [screen, go] = useScreen(ids, 'Overview')
   const records = useRecords()
   const profileDraft: ProfileDraft = useRef(null)
 
-  const go = (next: Screen) => {
-    setScreen(next)
-    // Waits for the new screen to render.
-    requestAnimationFrame(() => scrollTo(0, 0))
-  }
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[13.5rem_1fr]">
       <nav

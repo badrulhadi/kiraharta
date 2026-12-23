@@ -33,7 +33,7 @@ It is a responsive web app for one person, in English and ringgit. It has no acc
 
 ## 3. Screens
 
-There is no router. `App.tsx` holds the current screen. Tabs are at the bottom on phones and in a sidebar from 64rem wide.
+There is no router. `useScreen.ts` holds the current screen and ties it to the browser's history. Back returns to Overview from any other screen, then leaves the app. Tabs are at the bottom on phones and in a sidebar from 64rem wide.
 
 ### Overview (`features/overview`)
 
@@ -78,6 +78,7 @@ There is no router. `App.tsx` holds the current screen. Tabs are at the bottom o
 - Expenses must be at least the current loan instalments.
 - Unsaved edits survive switching screens, but not closing the page.
 - Back up, restore and clear all data.
+- Install the app, when the browser allows it (section 7).
 
 ### Retirement (`features/retirement`), hidden
 
@@ -198,7 +199,31 @@ The "matches the spreadsheet" tests protect everything else.
 | Database | 4 | Loan instalments added to monthly expenses |
 | Backup file | 2 | The same. Version 1 files are converted when restored |
 
-## 7. Design rules
+## 7. Installing
+
+The site can be installed as an app on Android, iPhone and computers. It is still the same website, and it **needs a connection to open**, because there is no offline support yet.
+
+| Part | Where |
+|---|---|
+| Name, start page and icons | `public/manifest.webmanifest` |
+| Icons | `public/`. `icon.svg` is the source. Export the PNG files again when it changes |
+| Install button and detection | `src/install.ts` and `features/profile/Install.tsx` |
+| Status bar colour | `ThemeSwitch.tsx` copies the page colour into the `theme-color` tag |
+
+What the Install card shows:
+
+| Browser | Shows |
+|---|---|
+| Offers installing, such as Chrome | An Install button |
+| Android without an offer | Steps for the browser's menu |
+| iPhone and iPad | Steps for Add to Home Screen, with a backup first |
+| Already installed, or can't install | Nothing |
+
+On Android, the app shares its data with the browser that installed it. On iPhone, it starts empty, so data is moved with a backup file.
+
+`icon-maskable-512.png` fills the whole square because Android crops it. Keep the logo within the middle 80%.
+
+## 8. Design rules
 
 - Works from 375px wide, in light and dark mode, by touch, mouse and keyboard.
 - Colours come from the tokens in `src/index.css`. Blue is what you own and orange is what you owe.
@@ -207,7 +232,7 @@ The "matches the spreadsheet" tests protect everything else.
 - Wording is plain, with the standard term available for anyone who wants to look it up.
 - Projections say they are estimates, and which year's prices they use.
 
-## 8. How to make common changes
+## 9. How to make common changes
 
 **Add a field to a record**
 1. Add it to `domain/types.ts`.
@@ -226,7 +251,7 @@ The "matches the spreadsheet" tests protect everything else.
 
 **Release:** push to `main`. GitHub tests, builds and publishes the site, and stops if a test fails. When a change converts saved data, back up from Profile first.
 
-## 9. Tests
+## 10. Tests
 
 `npm test` runs the calculation, form, backup and suggestion tests. There are no screen tests, so check these by hand after a visual change:
 
@@ -234,8 +259,9 @@ The "matches the spreadsheet" tests protect everything else.
 - No profile, no assets, and no loans
 - Adding, editing and deleting an asset and a loan
 - Forms on a real iPhone, where Safari scrolls differently
+- Installing, Back and backup downloads on a real Android phone and iPhone
 
-## 10. Known limits
+## 11. Known limits
 
 - **Grades use exact values, but the screen rounds them.** 5.96 months shows as "6 months" and scores Fair.
 - **Cars and property are recognised by name.** "Myvi" isn't, and records saved or restored with other settings keep them until they are edited.
@@ -245,8 +271,9 @@ The "matches the spreadsheet" tests protect everything else.
 - **Dates are read when a screen opens,** so a page left open overnight shows the day before.
 - **The nickname is saved but not shown anywhere.**
 
-## 11. Open decisions
+## 12. Open decisions
 
+- Offline support, with a message when a new version is ready.
 - A new visual design. Options were drafted, but none has been chosen.
 - Whether the Retirement screen comes back.
 - A "Focus first" line naming the most useful score to improve.
