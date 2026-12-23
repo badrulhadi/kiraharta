@@ -1,10 +1,11 @@
 import { useMemo } from 'react'
 import type { Records } from '../../data/db'
-import { loanBalance, projectRetirement, summarise } from '../../domain/finance'
+import { expensesWithoutLoans, loanBalance, projectRetirement, summarise } from '../../domain/finance'
 import { healthMetrics } from '../../domain/health'
 import { card, primaryButton } from '../../ui'
 import { Health } from './Health'
 import { Position } from './Position'
+import { ExpensesTooLow } from './ExpensesTooLow'
 import { RetirementGap } from './RetirementGap'
 
 type Destination = 'Assets' | 'Profile'
@@ -31,12 +32,14 @@ export function Dashboard({ records, onGo }: { records: Records; onGo: (screen: 
         {profile ? (
           <>
             <Health metrics={healthMetrics(profile, summary)} />
-            <RetirementGap outlook={projectRetirement(profile, assets, loans, today)} />
+            {expensesWithoutLoans(profile, loans, today) > 0
+              ? <RetirementGap outlook={projectRetirement(profile, assets, loans, today)} />
+              : <ExpensesTooLow onGo={onGo} />}
           </>
         ) : (
           <section aria-labelledby="setup" className={`${card} xl:col-span-2`}>
             <h2 id="setup" className="text-lg font-bold tracking-tight">See your financial health and retirement</h2>
-            <p className="mt-1 mb-4 max-w-prose text-muted">Add your age, salary and living costs. They’re needed for your health scores and retirement projection.</p>
+            <p className="mt-1 mb-4 max-w-prose text-muted">Add your age, salary and monthly expenses. They’re needed for your health scores and retirement projection.</p>
             <button type="button" className={primaryButton} onClick={() => onGo('Profile')}>Set up profile</button>
           </section>
         )}

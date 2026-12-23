@@ -1,8 +1,10 @@
 import { z } from 'zod'
+import { includeInstalments } from '../domain/finance'
 import { dateText, parseDate } from '../forms/parse'
 import { PROFILE_ID, type Records } from './db'
 
-const VERSION = 1
+/** Version 1 left loan instalments out of monthly expenses. */
+const VERSION = 2
 
 const id = z.string().min(1).max(100)
 const name = z.string().min(1).max(60)
@@ -54,7 +56,7 @@ export function writeBackup({ profile, assets, loans }: Records, on: Date): stri
 
 export type BackupResult = { ok: true; records: Records; createdAt: Date | null } | { ok: false; reason: string }
 
-export function readBackup(text: string): BackupResult {
+export function readBackup(text: string, on: Date): BackupResult {
   let json: unknown
   try {
     json = JSON.parse(text)
@@ -66,7 +68,9 @@ export function readBackup(text: string): BackupResult {
   if (file.data.version > VERSION) return { ok: false, reason: 'This backup is from a newer version of the app.' }
   const records = recordsSchema.safeParse(json)
   if (!records.success) return { ok: false, reason: 'This backup is damaged, so nothing was restored.' }
-  return { ok: true, records: records.data, createdAt: parseDate(file.data.createdAt) }
+  const { profile, assets, loans } = records.data
+  const current = profile && file.data.version < 2 ? includeInstalments(profile, loans, on) : profile
+  return { ok: true, records: { profile: current, assets, loans }, createdAt: parseDate(file.data.createdAt) }
 }
 
 const KEY = 'last-backup'

@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { assets, loans, profile } from '../data/sample'
-import { projectRetirement } from './finance'
+import { assets, loans, profile as sample } from '../data/sample'
+import { includeInstalments, projectRetirement } from './finance'
 import { projectScenario, savedPlan, type Scenario, solve, STEP } from './whatIf'
 
 const on = new Date(2026, 11, 22)
-const plan = savedPlan(profile, assets, on)
+/** Spends enough to have a retirement gap. */
+const profile = includeInstalments(sample, loans, on)
+const plan = savedPlan(profile, assets, loans, on)
 const gap = (change: Partial<Scenario>) => projectScenario({ ...plan, ...change }, profile, assets, loans, on).gap
 
 it('matches the dashboard until something changes', () => {
@@ -29,7 +31,7 @@ describe('closing the gap', () => {
     expect(gap({ extraMonthly: answer.extraMonthly! })).toBeLessThanOrEqual(0)
     expect(gap({ extraMonthly: answer.extraMonthly! - STEP })).toBeGreaterThan(0)
   })
-  it('finds the highest living costs that work', () => {
+  it('finds the highest expenses that work', () => {
     expect(gap({ monthlyExpenses: answer.monthlyExpenses! })).toBeLessThanOrEqual(0)
     expect(gap({ monthlyExpenses: answer.monthlyExpenses! + STEP })).toBeGreaterThan(0)
   })
@@ -41,7 +43,7 @@ describe('edge cases', () => {
   })
   it('cannot save more once retired', () => {
     const retired = { ...profile, birthYear: 1960 }
-    const now = savedPlan(retired, assets, on)
+    const now = savedPlan(retired, assets, loans, on)
     expect(now.retirementAge).toBe(66)
     expect(solve(now, retired, assets, loans, on).extraMonthly).toBeNull()
   })
@@ -50,6 +52,6 @@ describe('edge cases', () => {
     expect(solve(easy, profile, assets, loans, on).extraMonthly).toBe(0)
   })
   it('uses a cautious return when there are no investments', () => {
-    expect(savedPlan(profile, [], on).extraReturn).toBe(0.04)
+    expect(savedPlan(profile, [], loans, on).extraReturn).toBe(0.04)
   })
 })

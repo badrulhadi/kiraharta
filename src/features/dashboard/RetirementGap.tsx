@@ -15,11 +15,11 @@ export function RetirementGap({ outlook, children }: { outlook: Retirement; chil
       <div aria-hidden className="mt-5 h-3 overflow-hidden rounded bg-accent-soft">
         <div className="h-full rounded-r bg-own" style={{ width: `${Math.min(1, covered) * 100}%` }} />
       </div>
-      <p className="mt-2 text-sm">Your investments would cover {percent(covered)} of living costs.</p>
+      <p className="mt-2 text-sm">Your investments would cover {percent(covered)} of your expenses.</p>
       <dl className="mt-5 tabular-nums">
         {[
           ['Passive income a month', passiveIncome],
-          ['Living costs a month', expenses],
+          ['Expenses a month', expenses],
           ['Projected net worth', netWorth],
         ].map(([label, value]) => (
           <div key={label} className="flex justify-between gap-3 border-t border-line py-2">
@@ -28,7 +28,7 @@ export function RetirementGap({ outlook, children }: { outlook: Retirement; chil
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-sm text-muted">Shown in {year} ringgit. Excludes your car and home.</p>
+      <p className="mt-3 text-sm text-muted">Shown in {year} ringgit. Excludes your car, home and loan instalments. Loans still owed by then are taken off your net worth.</p>
     </section>
   )
 }

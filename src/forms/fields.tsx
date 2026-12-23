@@ -1,12 +1,10 @@
 import { Info } from 'lucide-react'
 import { type InputHTMLAttributes, type Ref, useId } from 'react'
-import { InfoPopup } from '../InfoPopup'
+import { type Info as FieldInfo, InfoPopup } from '../InfoPopup'
 
 type InputProps = InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; error?: string; ref?: Ref<HTMLInputElement> }
 
-/** Longer background for a field, opened from an info button. */
-interface FieldInfo { title: string; text: string }
-
+/** `info` is longer background, opened from an info button. */
 export function Field({ label, hint, error, info, ...input }: InputProps & { info?: FieldInfo }) {
   const id = useId()
   return (
@@ -15,7 +13,7 @@ export function Field({ label, hint, error, info, ...input }: InputProps & { inf
         <label htmlFor={id} className="font-medium">{label}</label>
         {info && (
           // Negative margins keep a finger-sized target without making the row taller.
-          <InfoPopup title={info.title} text={info.text} label={`About ${label}`} className="-my-3 grid size-11 place-items-center rounded-lg text-muted hover:text-ink">
+          <InfoPopup {...info} label={`About ${label}`} className="-my-3 grid size-11 place-items-center rounded-lg text-muted hover:text-ink">
             <Info aria-hidden size={18} />
           </InfoPopup>
         )}

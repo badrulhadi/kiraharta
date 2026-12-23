@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { assets, loans, profile } from '../data/sample'
-import { futureValue, loanBalance, monthlyInstalment, monthsBetween, projectRetirement, summarise } from './finance'
+import { expensesWithoutLoans, futureValue, includeInstalments, loanBalance, monthlyInstalment, monthsBetween, projectRetirement, summarise } from './finance'
 import { healthMetrics } from './health'
 import type { Loan } from './types'
 
@@ -19,9 +19,9 @@ describe('matches the spreadsheet', () => {
     const r = projectRetirement(profile, assets, loans, on)
     expect(r.netWorth).toBeCloseTo(561113.4464, 3)
     expect(r.passiveIncome).toBeCloseTo(2104.175424, 5)
-    expect(r.expenses).toBeCloseTo(3707.888197, 5)
   })
   it('ratios', () => {
+    expect(metric('liquidity').value).toBeCloseTo(0.5, 9)
     expect(metric('cash-share').value).toBeCloseTo(0.01937619717, 9)
     expect(metric('dsr').value).toBeCloseTo(0.4569572672, 9)
     expect(metric('debt').value).toBeCloseTo(0.3628430335, 9)
@@ -30,8 +30,20 @@ describe('matches the spreadsheet', () => {
   })
 })
 
-it('counts loan instalments in the emergency runway, unlike the spreadsheet', () => {
-  expect(metric('liquidity').value).toBeCloseTo(1000 / 3000.507937, 6)
+describe('monthly expenses', () => {
+  it('leaves loan instalments out of retirement, unlike the spreadsheet', () => {
+    expect(projectRetirement(profile, assets, loans, on).expenses).toBeCloseTo((2000 - 1000.507937) * 1.025 ** 25, 4)
+    expect(projectRetirement(profile, assets, [], on).expenses).toBeCloseTo(3707.888197, 5)
+  })
+  it('never scores expenses below the instalments', () => {
+    expect(metric('liquidity', summary, { ...profile, monthlyExpenses: 500 }).value).toBeCloseTo(1000 / 1000.507937, 6)
+    expect(expensesWithoutLoans({ ...profile, monthlyExpenses: 500 }, loans, on)).toBe(0)
+  })
+  it('converts profiles that left instalments out', () => {
+    const converted = includeInstalments(profile, loans, on)
+    expect(converted).toEqual({ ...profile, monthlyExpenses: 3000.51 })
+    expect(expensesWithoutLoans(converted, loans, on)).toBeCloseTo(2000, 1)
+  })
 })
 
 describe('loans', () => {
@@ -71,7 +83,7 @@ describe('edge cases', () => {
   it('grows with no return', () => expect(futureValue(100, 12, 0, 2)).toBe(124))
   it('does not project backwards after retirement age', () => {
     const r = projectRetirement({ ...profile, birthYear: 1960 }, assets, loans, on)
-    expect(r.expenses).toBe(2000)
+    expect(r.expenses).toBeCloseTo(999.492063, 5)
     expect(r.netWorth).toBeCloseTo(51000 - 29390.28571, 4)
   })
 })

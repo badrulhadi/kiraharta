@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { includeInstalments } from '../domain/finance'
 import type { Asset, Loan, Profile } from '../domain/types'
 
 /** The only profile for now. Every record carries it, so more can be added later. */
@@ -14,6 +15,14 @@ const db = new Dexie('kiraharta') as Dexie & {
 db.version(1).stores({ assets: 'id, profileId' })
 db.version(2).stores({ loans: 'id, profileId' })
 db.version(3).stores({ profiles: 'id' })
+// Monthly expenses used to leave out loan instalments.
+db.version(4).upgrade(async (tx) => {
+  const loans = await tx.table<Loan>('loans').toArray()
+  await tx.table<Profile>('profiles').toCollection().modify((profile) => {
+    const mine = loans.filter((loan) => loan.profileId === profile.id)
+    profile.monthlyExpenses = includeInstalments(profile, mine, new Date()).monthlyExpenses
+  })
+})
 
 export interface Records {
   /** Null until the user fills in their profile. */

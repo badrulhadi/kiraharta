@@ -8,18 +8,18 @@ const file = writeBackup(records, on)
 const change = (edit: (data: any) => void) => {
   const data = JSON.parse(file)
   edit(data)
-  return readBackup(JSON.stringify(data))
+  return readBackup(JSON.stringify(data), on)
 }
 
 it('restores exactly what was backed up', () => {
-  expect(readBackup(file)).toEqual({ ok: true, records, createdAt: on })
+  expect(readBackup(file, on)).toEqual({ ok: true, records, createdAt: on })
   const empty = { profile: null, assets: [], loans: [] }
-  expect(readBackup(writeBackup(empty, on))).toMatchObject({ ok: true, records: empty })
+  expect(readBackup(writeBackup(empty, on), on)).toMatchObject({ ok: true, records: empty })
 })
 
 it('refuses files that are not backups', () => {
   for (const text of ['', 'hello', '[]', '{}', 'null', '{"app":"other","version":1,"createdAt":""}']) {
-    expect(readBackup(text)).toEqual({ ok: false, reason: 'This isn’t a Kira Harta backup file.' })
+    expect(readBackup(text, on)).toEqual({ ok: false, reason: 'This isn’t a Kira Harta backup file.' })
   }
 })
 
@@ -37,5 +37,9 @@ it('refuses damaged data instead of restoring part of it', () => {
 })
 
 it('explains when a backup is too new', () => {
-  expect(change((d) => (d.version = 2))).toMatchObject({ ok: false, reason: expect.stringContaining('newer') })
+  expect(change((d) => (d.version = 3))).toMatchObject({ ok: false, reason: expect.stringContaining('newer') })
+})
+
+it('adds loan instalments to expenses from version 1 backups', () => {
+  expect(change((d) => (d.version = 1))).toMatchObject({ ok: true, records: { profile: { ...profile, monthlyExpenses: 3000.51 }, assets, loans } })
 })

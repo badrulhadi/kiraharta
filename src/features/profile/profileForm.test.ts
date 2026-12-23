@@ -13,7 +13,7 @@ it('asks only for personal details on first use', () => {
   expect(issues(emptyProfile)).toEqual(['name', 'birthYear', 'grossSalary', 'netSalary', 'monthlyExpenses'])
 })
 
-it('allows no income but needs living costs', () => {
+it('allows no income but needs expenses', () => {
   expect(issues({ grossSalary: '0', netSalary: '0' })).toEqual([])
   expect(issues({ monthlyExpenses: '0' })).toEqual(['monthlyExpenses'])
 })

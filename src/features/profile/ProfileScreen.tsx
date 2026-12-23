@@ -1,8 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { type ReactNode, type RefObject, useEffect, useState } from 'react'
+import { type ReactNode, type RefObject, useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import type { z } from 'zod'
 import { PROFILE_ID, type Records, saveProfile } from '../../data/db'
+import { totalInstalments } from '../../domain/finance'
+import { money } from '../../format'
 import { Field } from '../../forms/fields'
 import { card, primaryButton } from '../../ui'
 import { Backup } from './Backup'
@@ -10,6 +12,12 @@ import { emptyProfile, type ProfileForm, profileSchema, toProfileForm } from './
 
 /** Edits not yet saved. The app holds them so switching screens doesn't lose them. */
 export type ProfileDraft = RefObject<ProfileForm | null>
+
+const netSalaryHelp = {
+  title: 'Not sure of your net salary?',
+  text: 'Check your payslip, or work it out from your gross salary with the calculator at payroll.my. It covers EPF, SOCSO, EIS and tax. It’s a separate website, so anything you enter there goes to them, not Kira Harta.',
+  link: { url: 'https://payroll.my/', text: 'Open payroll.my' },
+}
 
 /** Why each default was chosen. The inflation figures and EPF guidance date, so check them yearly. */
 const why = {
@@ -28,11 +36,12 @@ const why = {
 }
 
 export function ProfileScreen({ records, draft }: { records: Records; draft: ProfileDraft }) {
-  const { profile } = records
+  const { profile, loans } = records
+  const instalments = useMemo(() => totalInstalments(loans, new Date()), [loans])
   /** Goes up when all records are replaced or cleared, so the form reloads. */
   const [replaced, setReplaced] = useState(0)
   const [status, setStatus] = useState<'idle' | 'saved' | 'failed'>('idle')
-  const { register, handleSubmit, watch, reset, formState } = useForm<ProfileForm, unknown, z.output<typeof profileSchema>>({
+  const { register, handleSubmit, watch, reset, setError, formState } = useForm<ProfileForm, unknown, z.output<typeof profileSchema>>({
     resolver: zodResolver(profileSchema),
     defaultValues: profile ? toProfileForm(profile) : emptyProfile,
   })
@@ -54,6 +63,10 @@ export function ProfileScreen({ records, draft }: { records: Records; draft: Pro
   }, [watch, draft])
 
   const save = handleSubmit(async (values) => {
+    if (values.monthlyExpenses < instalments) {
+      setError('monthlyExpenses', { message: `Your loan instalments alone are ${money(instalments)} a month. Include them here.` }, { shouldFocus: true })
+      return
+    }
     try {
       await saveProfile({ id: PROFILE_ID, ...values })
       draft.current = null
@@ -76,8 +89,13 @@ export function ProfileScreen({ records, draft }: { records: Records; draft: Pro
         </Section>
         <Section title="Monthly money">
           <Field label="Gross salary (RM)" hint="Before EPF, tax and other deductions." {...number} {...field('grossSalary')} />
-          <Field label="Net salary (RM)" hint="What reaches your bank account." {...number} {...field('netSalary')} />
-          <Field label="Living costs (RM)" hint="Leave out loan instalments. Loans already counts them." {...number} {...field('monthlyExpenses')} />
+          <Field label="Net salary (RM)" hint="What reaches your bank account." info={netSalaryHelp} {...number} {...field('netSalary')} />
+          <Field
+            label="Monthly expenses (RM)"
+            hint={instalments > 0
+              ? `Everything you spend, including your ${money(instalments)} in loan instalments. Update it when a loan starts or ends.`
+              : 'Everything you spend, including any loan instalments.'}
+            {...number} {...field('monthlyExpenses')} />
         </Section>
         <Section title="EPF">
           <Field label="Your contribution (%)" hint="Usually 11%." {...number} {...field('employeeEpfRate')} />
@@ -85,7 +103,7 @@ export function ProfileScreen({ records, draft }: { records: Records; draft: Pro
         </Section>
         <Section title="Retirement">
           <Field label="Retirement age" hint="When you plan to stop working." info={why.retirementAge} inputMode="numeric" {...field('retirementAge')} />
-          <Field label="Inflation a year (%)" hint="How fast you expect living costs to rise." info={why.inflationRate} {...number} {...field('inflationRate')} />
+          <Field label="Inflation a year (%)" hint="How fast you expect prices to rise." info={why.inflationRate} {...number} {...field('inflationRate')} />
           <Field label="Passive income rate (%)" hint="Yearly income you’d take from your investments." info={why.passiveIncomeRate} {...number} {...field('passiveIncomeRate')} />
         </Section>
         <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-5">

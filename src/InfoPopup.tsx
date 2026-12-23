@@ -1,9 +1,15 @@
+import { ExternalLink } from 'lucide-react'
 import { type ReactNode, useId } from 'react'
-import { plainButton } from './ui'
+import { plainButton, primaryButton } from './ui'
 
-interface Props {
+export interface Info {
   title: string
   text: string
+  /** Another website, opened in a new tab. */
+  link?: { url: string; text: string }
+}
+
+interface Props extends Info {
   /** Names the button when its content is only an icon. */
   label?: string
   className: string
@@ -12,7 +18,7 @@ interface Props {
 }
 
 /** A button that opens a short explanation. The browser closes it on Esc or a tap outside. */
-export function InfoPopup({ title, text, label, className, children }: Props) {
+export function InfoPopup({ title, text, link, label, className, children }: Props) {
   const id = useId()
   return (
     <>
@@ -20,7 +26,14 @@ export function InfoPopup({ title, text, label, className, children }: Props) {
       <div id={id} popover="auto" role="dialog" aria-labelledby={`${id}-title`} className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-card p-5 text-ink backdrop:bg-black/50">
         <h3 id={`${id}-title`} className="text-lg font-bold tracking-tight">{title}</h3>
         <p className="mt-2">{text}</p>
-        <button type="button" popoverTarget={id} popoverTargetAction="hide" className={`${plainButton} mt-4`}>Close</button>
+        <div className="mt-4 flex flex-wrap gap-3">
+          {link && (
+            <a href={link.url} target="_blank" rel="noopener noreferrer" className={primaryButton}>
+              {link.text} <ExternalLink aria-hidden size={16} /><span className="sr-only">(opens in a new tab)</span>
+            </a>
+          )}
+          <button type="button" popoverTarget={id} popoverTargetAction="hide" className={plainButton}>Close</button>
+        </div>
       </div>
     </>
   )

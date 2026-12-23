@@ -35,6 +35,18 @@ export function loanBalance(loan: Loan, on: Date): number {
   return Math.max(0, loan.principal * growth - (instalment * (growth - 1)) / rate)
 }
 
+/** What all unfinished loans cost each month. */
+export const totalInstalments = (loans: Loan[], on: Date) =>
+  sum(loans.filter((l) => loanBalance(l, on) > 0).map(monthlyInstalment))
+
+/** Monthly expenses that remain once every loan is paid off. Zero means the entered expenses can't include the instalments. */
+export const expensesWithoutLoans = (profile: Profile, loans: Loan[], on: Date) =>
+  Math.max(0, profile.monthlyExpenses - totalInstalments(loans, on))
+
+/** For profiles saved when expenses left out instalments. */
+export const includeInstalments = (profile: Profile, loans: Loan[], on: Date): Profile =>
+  ({ ...profile, monthlyExpenses: Math.round((profile.monthlyExpenses + totalInstalments(loans, on)) * 100) / 100 })
+
 export function monthlyContribution(asset: Pick<Asset, 'monthlyContribution'>, profile: Profile): number {
   return asset.monthlyContribution === 'epf'
     ? profile.grossSalary * (profile.employeeEpfRate + profile.employerEpfRate)
@@ -70,7 +82,7 @@ export function summarise(profile: Profile | null, assets: Asset[], loans: Loan[
     netWorth: total - liabilities,
     liquidAssets: sum(assets.filter((a) => a.liquid).map((a) => a.balance)),
     investable: sum(assets.filter((a) => a.liquid || a.investment).map((a) => a.balance)),
-    instalments: sum(loans.filter((l) => loanBalance(l, on) > 0).map(monthlyInstalment)),
+    instalments: totalInstalments(loans, on),
   }
 }
 
@@ -88,7 +100,13 @@ export interface Retirement {
   gap: number
 }
 
-export function projectRetirement(profile: Profile, assets: Asset[], loans: Loan[], on: Date): Retirement {
+/**
+ * Retirement expenses leave out loan instalments. Anything still owed by then is taken off net worth instead.
+ * `monthlyExpenses` is in today's ringgit.
+ */
+export function projectRetirement(
+  profile: Profile, assets: Asset[], loans: Loan[], on: Date, monthlyExpenses = expensesWithoutLoans(profile, loans, on),
+): Retirement {
   const age = ageOn(profile, on)
   const years = Math.max(0, profile.retirementAge - age)
   const year = on.getFullYear() + years
@@ -103,6 +121,6 @@ export function projectRetirement(profile: Profile, assets: Asset[], loans: Loan
   const loansLeft = sum(loans.map((l) => loanBalance(l, start)))
   const netWorth = sum(investments.map((i) => i.value)) - loansLeft
   const passiveIncome = (Math.max(0, netWorth) * profile.passiveIncomeRate) / 12
-  const expenses = profile.monthlyExpenses * (1 + profile.inflationRate) ** years
+  const expenses = monthlyExpenses * (1 + profile.inflationRate) ** years
   return { age: age + years, year, years, investments, loansLeft, netWorth, passiveIncome, expenses, gap: expenses - passiveIncome }
 }

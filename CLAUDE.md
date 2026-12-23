@@ -38,7 +38,7 @@ Dependencies point one way: `features` → `forms` / `data` → `domain`.
 - Rates are stored as fractions (`0.055`), but forms hold percentages as text (`'5.5'`).
 - `Asset.monthlyContribution` is an amount or `'epf'`, which derives it from gross salary and the profile's EPF rates. Only EPF may use salary (`isEpf` in `assetForm.ts`).
 - Loan balances are calculated from the loan terms and never stored. They assume every instalment was paid on time.
-- `Profile.monthlyExpenses` leaves out loan instalments, which come from the loans.
+- `Profile.monthlyExpenses` includes loan instalments, as the user asked. Retirement uses `expensesWithoutLoans`, because loans still owed by then are taken off net worth instead. Backup version 1 and Dexie versions before 4 left instalments out, so both are converted with `includeInstalments`.
 - When a record's shape changes, update three places together: `domain/types.ts`, the strict schema in `data/backup.ts` (raising `VERSION` and still reading older files), and the Dexie version in `db.ts` if existing data or indexes need it.
 
 ### Calculations
@@ -46,7 +46,7 @@ Dependencies point one way: `features` → `forms` / `data` → `domain`.
 - `finance.ts` holds balances and the retirement projection. `health.ts` turns a `Summary` into six metrics on one scale: Weak, Fair, Strong, Excellent. A metric without meaning, such as a ratio with no income, has a `null` value or level instead of a misleading score.
 - `whatIf.ts` treats extra savings as one more investment and calls `projectRetirement`, so the Retirement screen and dashboard can't disagree. What-if changes are never saved.
 - `data/sample.ts` holds the spreadsheet's first profile, for tests only. The "matches the spreadsheet" tests protect parity with it.
-- Three differences from the spreadsheet are deliberate: the emergency runway counts loan instalments, liquid assets above 65% of net worth score Fair, and new profiles start with a 4% passive income rate, not 4.5%. `sample.ts` keeps 4.5% for the parity tests.
+- Three differences from the spreadsheet are deliberate: retirement expenses leave out loan instalments, liquid assets above 65% of net worth score Fair, and new profiles start with a 4% passive income rate, not 4.5%. `sample.ts` keeps 4.5% for the parity tests.
 
 ### Forms
 

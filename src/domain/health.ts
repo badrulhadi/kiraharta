@@ -30,7 +30,8 @@ const incomeLimits = (age: number): readonly [number, number, number] =>
 const rm = (n: number) => `RM ${Math.ceil(n).toLocaleString('en-MY')}`
 
 export function healthMetrics(profile: Profile, s: Summary): Metric[] {
-  const outgoings = profile.monthlyExpenses + s.instalments
+  // Instalments are part of expenses, so a lower figure means a loan was added later.
+  const outgoings = Math.max(profile.monthlyExpenses, s.instalments)
   const runway = divide(s.liquidAssets, outgoings)
   const runwayGoal = runway === null ? 0 : runway < 3 ? 3 : runway < 6 ? 6 : 12
 
@@ -40,12 +41,12 @@ export function healthMetrics(profile: Profile, s: Summary): Metric[] {
   const limits = incomeLimits(s.age ?? 0)
   const income = divide(s.netWorth, profile.grossSalary * 12)
   const nextIncome = limits.find((limit) => income !== null && income < limit)
-  const freedom = divide(s.investable * profile.passiveIncomeRate, profile.monthlyExpenses * 12)
+  const freedom = divide(s.investable * profile.passiveIncomeRate, outgoings * 12)
 
   return [
     {
       id: 'liquidity', name: 'Emergency runway', unit: 'months', value: runway, level: rising(runway, [3, 6, 12]),
-      question: 'How long could you pay living costs and loans with no income?',
+      question: 'How long could you pay your monthly expenses with no income?',
       advice:
         runway === null ? 'Add your monthly expenses to see this.'
         : runway >= 12 ? 'You have a year or more covered.'
@@ -85,8 +86,8 @@ export function healthMetrics(profile: Profile, s: Summary): Metric[] {
     },
     {
       id: 'freedom', name: 'Financial independence', unit: 'percent', value: freedom, level: rising(freedom, [0.05, 0.5, 1]),
-      question: 'How much of your living costs could your investments pay for today?',
-      advice: freedom === null ? 'Add your monthly expenses to see this.' : 'At 100%, your investments could cover your living costs.',
+      question: 'How much of your monthly expenses could your investments pay for today?',
+      advice: freedom === null ? 'Add your monthly expenses to see this.' : 'At 100%, your investments could cover your monthly expenses.',
     },
   ]
 }

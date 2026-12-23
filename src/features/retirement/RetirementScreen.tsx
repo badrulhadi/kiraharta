@@ -1,22 +1,24 @@
 import { ChevronRight, RotateCcw } from 'lucide-react'
 import { type ReactNode, useId, useMemo, useRef, useState } from 'react'
 import type { Records } from '../../data/db'
-import { ageOn, type Retirement } from '../../domain/finance'
+import { ageOn, expensesWithoutLoans, type Retirement } from '../../domain/finance'
 import type { Asset, Loan, Profile } from '../../domain/types'
 import { latestAge, projectScenario, savedPlan, type Scenario, solve, STEP } from '../../domain/whatIf'
 import { money, rate } from '../../format'
 import { card, plainButton, primaryButton } from '../../ui'
+import { ExpensesTooLow } from '../dashboard/ExpensesTooLow'
 import { RetirementGap } from '../dashboard/RetirementGap'
 
 type Go = (screen: 'Assets' | 'Profile') => void
 
 export function RetirementScreen({ records, onGo }: { records: Records; onGo: Go }) {
   const { profile, assets, loans } = records
+  if (profile && expensesWithoutLoans(profile, loans, new Date()) === 0) return <ExpensesTooLow onGo={onGo} />
   if (profile) return <Planner profile={profile} assets={assets} loans={loans} onGo={onGo} />
   return (
     <section className={card}>
       <h2 className="text-lg font-bold tracking-tight">Set up your profile first</h2>
-      <p className="mt-1 mb-4 max-w-prose text-muted">Your age, salary and living costs are needed to project your retirement.</p>
+      <p className="mt-1 mb-4 max-w-prose text-muted">Your age, salary and monthly expenses are needed to project your retirement.</p>
       <button type="button" className={primaryButton} onClick={() => onGo('Profile')}>Set up profile</button>
     </section>
   )
@@ -27,7 +29,7 @@ const result = (gap: number) => `${money(Math.abs(gap))} ${gap > 0 ? 'short' : '
 function Planner({ profile, assets, loans, onGo }: { profile: Profile; assets: Asset[]; loans: Loan[]; onGo: Go }) {
   const today = useMemo(() => new Date(), [])
   const [changes, setChanges] = useState<Partial<Scenario>>({})
-  const plan = useMemo(() => savedPlan(profile, assets, today), [profile, assets, today])
+  const plan = useMemo(() => savedPlan(profile, assets, loans, today), [profile, assets, loans, today])
   const saved = useMemo(() => projectScenario(plan, profile, assets, loans, today), [plan, profile, assets, loans, today])
   const answers = useMemo(() => solve(plan, profile, assets, loans, today), [plan, profile, assets, loans, today])
 
@@ -74,7 +76,7 @@ function Planner({ profile, assets, loans, onGo }: { profile: Profile; assets: A
           <p role="status" className="sr-only">{changed && result(outlook.gap)}</p>
           <div className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2">
             <Slider label="Retire at" hint="Most EPF savings are locked until 55." value={scenario.retirementAge} text={`${scenario.retirementAge}`} min={age} max={latestAge(plan)} step={1} onChange={set('retirementAge')} />
-            <Slider label="Living costs a month" hint="In today’s money." value={scenario.monthlyExpenses} text={money(scenario.monthlyExpenses)} min={0} max={roundUp(Math.max(plan.monthlyExpenses * 2, answers.monthlyExpenses ?? 0))} step={STEP} onChange={set('monthlyExpenses')} />
+            <Slider label="Monthly expenses" hint="In today’s money, without loan instalments." value={scenario.monthlyExpenses} text={money(scenario.monthlyExpenses)} min={0} max={roundUp(Math.max(plan.monthlyExpenses * 2, answers.monthlyExpenses ?? 0))} step={STEP} onChange={set('monthlyExpenses')} />
             <Slider label="Save extra a month" hint="On top of what you contribute now." value={scenario.extraMonthly} text={money(scenario.extraMonthly)} min={0} max={roundUp(Math.max(2000, answers.extraMonthly ?? 0))} step={STEP} onChange={set('extraMonthly')} />
             <Slider label="Return on extra savings" hint="Starts at your investments’ average." value={scenario.extraReturn} text={rate(scenario.extraReturn)} min={0} max={Math.max(0.1, plan.extraReturn)} step={0.001} onChange={set('extraReturn')} />
           </div>
@@ -85,7 +87,7 @@ function Planner({ profile, assets, loans, onGo }: { profile: Profile; assets: A
           <p className="mt-1 max-w-prose text-muted">
             {saved.gap > 0
               ? solvable ? 'Each amount or age is enough on its own. Choose one to try it.' : 'No single change is enough with your current numbers.'
-              : 'Your saved plan covers your living costs. Choose one to try it.'}
+              : 'Your saved plan covers your expenses. Choose one to try it.'}
           </p>
           <ul className="mt-3">
             <Way
@@ -101,8 +103,8 @@ function Planner({ profile, assets, loans, onGo }: { profile: Profile; assets: A
               />
             )}
             <Way
-              text={answers.monthlyExpenses === null ? 'Your projected investments wouldn’t cover any living costs.' : `Live on ${money(answers.monthlyExpenses)} a month`}
-              detail={answers.monthlyExpenses === null ? undefined : `In today’s money. You spend ${money(plan.monthlyExpenses)} now.`}
+              text={answers.monthlyExpenses === null ? 'Your projected investments wouldn’t cover any expenses.' : `Live on ${money(answers.monthlyExpenses)} a month`}
+              detail={answers.monthlyExpenses === null ? undefined : `In today’s money. You spend ${money(plan.monthlyExpenses)} now, without loan instalments.`}
               onTry={answers.monthlyExpenses === null ? undefined : () => attempt({ monthlyExpenses: answers.monthlyExpenses! })}
             />
           </ul>

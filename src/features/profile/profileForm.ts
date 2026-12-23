@@ -29,7 +29,7 @@ export const profileSchema = z
       netSalary: read('netSalary', parseAmount(form.netSalary), amount),
       employeeEpfRate: read('employeeEpfRate', parseRate(form.employeeEpfRate), rate),
       employerEpfRate: read('employerEpfRate', parseRate(form.employerEpfRate), rate),
-      monthlyExpenses: read('monthlyExpenses', parseAmount(form.monthlyExpenses) || null, 'Enter your usual monthly living costs.'),
+      monthlyExpenses: read('monthlyExpenses', parseAmount(form.monthlyExpenses) || null, 'Enter what you usually spend in a month.'),
       retirementAge: read('retirementAge', whole(form.retirementAge, 18, 100), 'Enter an age from 18 to 100.'),
       inflationRate: read('inflationRate', parseRate(form.inflationRate), rate),
       passiveIncomeRate: read('passiveIncomeRate', parseRate(form.passiveIncomeRate), rate),

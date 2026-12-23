@@ -6,7 +6,7 @@ export interface Profile {
   netSalary: number
   employeeEpfRate: number
   employerEpfRate: number
-  /** Living costs only. Loan instalments are tracked on each loan. */
+  /** Everything spent in a month, including loan instalments. */
   monthlyExpenses: number
   retirementAge: number
   inflationRate: number

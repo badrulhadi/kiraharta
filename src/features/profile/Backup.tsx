@@ -34,7 +34,7 @@ export function Backup({ records, onReplaced }: { records: Records; onReplaced: 
     setPending(null)
     setClearing(false)
     setMessage(null)
-    const result = file.size > 5_000_000 ? null : readBackup(await file.text().catch(() => ''))
+    const result = file.size > 5_000_000 ? null : readBackup(await file.text().catch(() => ''), new Date())
     // Cleared so choosing the same file again still counts as a change.
     input.value = ''
     if (result?.ok) setPending(result)
