@@ -4,6 +4,8 @@ Guidance for working with code in this repository.
 
 Kira Harta is a personal wealth calculator for Malaysia: net worth, assets, loans, financial health and projected retirement. It is a responsive React web app with no backend. All data stays in the browser. Its calculations started from a couple's Excel dashboard.
 
+`docs/SPEC.md` describes every screen, rule, formula and known limit. Read it before changing behaviour, and update it in the same change.
+
 ## Commands
 
 ```bash
@@ -26,7 +28,7 @@ Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds and p
 
 ## Architecture
 
-Dependencies point one way: `features` → `forms` / `data` → `domain`.
+Dependencies point one way: `features` → `forms` → `data` → `domain`. `format.ts` holds pure text formatting that any layer can use.
 
 - **`src/domain`**: pure calculations with no React or storage. Functions take the date as an argument, never reading the clock, so tests are repeatable.
 - **`src/data/db.ts`**: the only module that knows storage is Dexie (IndexedDB), so it can be replaced for a mobile app. Screens read through `useRecords()`, which returns `undefined` while loading and `null` when the browser blocks storage. `App.tsx` handles both and passes `records` down.
@@ -45,7 +47,7 @@ Dependencies point one way: `features` → `forms` / `data` → `domain`.
 ### Calculations
 
 - `finance.ts` holds balances and the retirement projection. `health.ts` turns a `Summary` into six metrics on one scale: Weak, Fair, Strong, Excellent. A metric without meaning, such as a ratio with no income, has a `null` value or level instead of a misleading score.
-- `whatIf.ts` treats extra savings as one more investment and calls `projectRetirement`, so the Retirement screen and dashboard can't disagree. What-if changes are never saved.
+- `whatIf.ts` treats extra savings as one more investment and calls `projectRetirement`, so the Retirement and Overview screens can't disagree. What-if changes are never saved.
 - `growth.ts` gives the Growth screen's yearly values. They end on the same investment values as `projectRetirement`.
 - `data/sample.ts` holds the spreadsheet's first profile, for tests only. The "matches the spreadsheet" tests protect parity with it.
 - Three differences from the spreadsheet are deliberate: retirement expenses leave out loan instalments, liquid assets above 65% of net worth score Fair, and new profiles start with a 4% passive income rate, not 4.5%. `sample.ts` keeps 4.5% for the parity tests.
@@ -56,7 +58,7 @@ Dependencies point one way: `features` → `forms` / `data` → `domain`.
 
 ### Forms
 
-Each form has a `*Form.ts` file with a zod schema that transforms text fields into a domain record, plus defaults and presets. Problems are reported inside the transform so that all of them show at once. `forms/parse.ts` parses amounts, rates and dates.
+Each form has a `*Form.ts` file with a zod schema that transforms text fields into a domain record, plus defaults and presets. Problems are reported inside the transform so that all of them show at once. `forms/parse.ts` parses amounts and rates, and `domain/dates.ts` handles dates. Give ringgit fields the `amount` prop, which adds commas while typing.
 
 `FormDialog` calls `onClose` directly instead of listening for the dialog's `close` event, which can arrive late and swallow the next click.
 
@@ -74,8 +76,8 @@ The `lg` breakpoint switches between bottom tabs and the sidebar. On phones the 
 
 - Health scores use plain names, with the spreadsheet's three groups as headings and its standard term in each score's pop-up. They keep one four-level scale instead of the spreadsheet's grades.
 - Every screen says that data stays in this browser (`App.tsx`). Before adding anything that sends data out, such as analytics or error reporting, ask the user and correct that note.
-- No backup reminder on the dashboard. The user removed it. The last backup date shows in Profile.
+- No backup reminder on Overview. The user removed it. The last backup date shows in Profile.
 - Leave out cash flow tracking and net worth history. The user removed them. The Growth screen's graph shows predicted investment growth only.
 - The Retirement screen (`features/retirement`, `whatIf.ts`) is hidden, not deleted, because it may return. Growth has its tab. Keep it compiling and its tests passing.
-- The dashboard is called Overview on screen. It is for financial health, net worth, assets, liabilities and projected retirement.
+- Overview is for financial health, net worth, assets, liabilities and projected retirement.
 - Keep the colour blend subtle: strong only on net worth, faint elsewhere.

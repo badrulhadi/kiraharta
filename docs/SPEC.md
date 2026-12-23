@@ -1,0 +1,253 @@
+# Kira Harta specification
+
+What the app does, the rules behind its numbers, and how to change it safely. Update this file in the same change as the behaviour it describes.
+
+Suggested rates and their sources live only in `src/data/suggestions.ts`.
+
+## 1. Purpose and scope
+
+Kira Harta is a personal wealth calculator for people in Malaysia. It answers four questions:
+
+- What am I worth today?
+- How healthy are my finances?
+- How could my investments grow?
+- What passive income could I have when I retire?
+
+It is a responsive web app for one person, in English and ringgit. It has no account and no backend.
+
+**Left out on purpose:** cash flow tracking, net worth history, backup reminders, and any overall health grade. One combined grade would hide weak scores and has no agreed formula.
+
+**Kept possible for later:** more than one profile, and a mobile app.
+
+## 2. Terms
+
+| Term | Meaning |
+|---|---|
+| Liquid | Could be turned into cash within days |
+| Investment | An asset ticked "Count towards retirement". It grows and is included in projections |
+| Investable | Every asset that is liquid, an investment, or both |
+| Flat rate | Interest on the original loan amount for the whole term |
+| Reducing balance | Interest on what is still owed |
+| Passive income rate | Share of investments taken as income each year |
+| Today's money | A future amount with inflation removed |
+
+## 3. Screens
+
+There is no router. `App.tsx` holds the current screen. Tabs are at the bottom on phones and in a sidebar from 64rem wide.
+
+### Overview (`features/overview`)
+
+- Net worth, total assets and total liabilities. The last two open to list each item, largest first. Their bars share one scale.
+- **Financial health:** six scores in three groups. Each opens to show a question, advice and a "How this is scored" pop-up.
+- **Retirement card:** passive income a month is the main figure, followed by expenses, the shortfall or surplus, and projected net worth.
+
+| Situation | What shows |
+|---|---|
+| No assets | A prompt to add one |
+| No profile | Net worth still works. A prompt replaces the scores and the retirement card |
+| Expenses are used up by loan instalments | A prompt to check expenses replaces the retirement card |
+
+### Assets (`features/assets`)
+
+- Total, then Liquid and Non-liquid lists. Choosing an asset edits it.
+- Presets: EPF, ASB, Tabung Haji, Bank, Investment, Gold, Property and Car. They fill in typical settings and keep a balance already typed.
+- **EPF** (or KWSP) can work out its contribution from salary. No other asset can.
+- **Cars and property**, recognised by name, ask for a market value. Liquid and Count towards retirement are switched off and locked. Names such as "House deposit" or "Property fund" are treated as savings (`isCarOrProperty`).
+- Return and contribution are asked only for investments.
+
+### Loans (`features/loans`)
+
+- Total owed and monthly instalments, then each loan with its balance, end date and progress.
+- Presets: PTPTN, Car loan, Home loan and Personal loan.
+- The form previews the instalment and balance once every field is valid.
+- Paid-off loans stay listed but don't count towards any total.
+
+### Growth (`features/growth`)
+
+- A graph of the predicted total of all investments, one point a year from today to retirement age.
+- A second line shows today's savings plus contributions, so the gap is what returns add.
+- Moving along the graph with a finger, mouse or arrow keys changes the figures above it.
+- A table lists every year, and a card lists each investment's result.
+- At or past retirement age, it shows the next 10 years without contributions.
+- Loans are not taken off here.
+- Needs a profile and at least one investment. Otherwise a prompt shows.
+
+### Profile (`features/profile`)
+
+- Personal details, salaries, monthly expenses, EPF rates and retirement assumptions.
+- Expenses must be at least the current loan instalments.
+- Unsaved edits survive switching screens, but not closing the page.
+- Back up, restore and clear all data.
+
+### Retirement (`features/retirement`), hidden
+
+A what-if screen with sliders and ways to close the retirement gap. It is hidden because Growth took its tab, but its code and tests are kept. To bring it back, add it to `screens` in `App.tsx` and render `RetirementScreen`. Six tabs won't fit the five-column phone layout without a change.
+
+## 4. Data
+
+Types are in `src/domain/types.ts`.
+
+**Profile:** nickname, birth year, gross and net monthly salary, EPF employee and employer rates, monthly expenses, retirement age, inflation rate, passive income rate.
+
+**Asset:** name, balance, liquid, investment, yearly return, and a monthly contribution that is an amount or `'epf'`.
+
+**Loan:** name, method (flat or reducing), original amount, yearly rate, length in whole or half years, start date.
+
+Rules:
+
+- Assets and loans carry a `profileId`. For now it is always `'me'`, which is also the profile's own ID.
+- Rates are stored as fractions (`0.055`). Forms show percentages (`5.5`).
+- Monthly expenses **include** loan instalments.
+- Loan balances and instalments are calculated, never stored.
+
+### Input rules
+
+| Input | Accepted |
+|---|---|
+| Amounts | 0 or more, up to 12 digits and 2 decimals. "RM", commas and spaces are ignored. Commas are added while typing |
+| Rates | 0 to 99.999%, up to 3 decimals |
+| Names | Required, up to 60 characters |
+| Loan amount | Above 0 |
+| Loan length | 0.5 to 50 years, in half years |
+| Loan start date | From 1950, not in the future |
+| Birth year | 10 to 100 years ago |
+| Retirement age | 18 to 100 |
+| Monthly expenses | Above 0 |
+
+## 5. Calculations
+
+All are pure functions in `src/domain` that take the date as an argument.
+
+### Basics (`finance.ts`)
+
+| Result | Rule |
+|---|---|
+| Age | This year minus birth year |
+| Net worth | All assets minus all loan balances |
+| Flat instalment | amount × (1 + rate × years) ÷ months |
+| Reducing instalment | amount × r ÷ (1 − (1 + r)^−months), where r is the yearly rate ÷ 12 |
+| Flat balance | instalment × months left, including interest not yet due |
+| Reducing balance | What is still owed after the instalments paid so far |
+| EPF contribution | gross salary × (employee rate + employer rate) |
+| Future value | Grows once a year. Contributions are added at each year end |
+
+Loans assume every instalment was paid on time, one for each full month since the start date.
+
+### Retirement (`projectRetirement`)
+
+1. Years = retirement age − age, never below 0.
+2. Projected net worth = future value of every investment − loans still owed at the start of the retirement year.
+3. Passive income a month = projected net worth (never below 0) × passive income rate ÷ 12.
+4. Expenses a month = (monthly expenses − current instalments) × (1 + inflation)^years.
+5. Gap = expenses − passive income. Above 0 is a shortfall.
+
+Instalments are left out of retirement expenses because loans still owed by then are taken off net worth instead. Results are in prices of the retirement year.
+
+### Growth (`growth.ts`)
+
+Uses the same future value for each year. The last point equals the investments in `projectRetirement`, before loans. A test checks this.
+
+### Financial health (`health.ts`)
+
+"Expenses" means monthly expenses, or current instalments if those are higher.
+
+| Score | Standard term | Formula | Weak | Fair | Strong | Excellent |
+|---|---|---|---|---|---|---|
+| **Survival** | | | | | | |
+| Emergency runway | Liquidity Ratio | liquid ÷ expenses | under 3 months | 3 to under 6 | 6 to under 12 | 12 or more |
+| Accessible wealth | Liquid Asset to Net Worth Ratio | liquid ÷ net worth | under 10% | 10% to under 15%, or over 65% | 15% to 65% | none |
+| **Flexibility** | | | | | | |
+| Loan burden | Debt Service Ratio (DSR) | instalments ÷ net salary | over 45% | 35% to 45% | 10% to under 35% | under 10% |
+| Debt against assets | Debt to Asset Ratio (Solvency) | total owed ÷ total assets | over 70% | 40% to 70% | 15% to under 40% | under 15% |
+| **Wealth** | | | | | | |
+| Wealth for your age | Net Worth to Income Ratio | net worth ÷ yearly gross salary | see below | see below | see below | see below |
+| Financial independence | Financial Independence Ratio | investable × passive income rate ÷ yearly expenses | under 5% | 5% to under 50% | 50% to under 100% | 100% or more |
+
+Wealth for your age, as the lowest multiple of yearly salary for each grade:
+
+| Age | Fair | Strong | Excellent |
+|---|---|---|---|
+| 30 and under | 0.5 | 1.5 | 2.5 |
+| 31 to 40 | 2 | 4.5 | 6.5 |
+| 41 to 50 | 5 | 9 | 12 |
+| 51 and over | 7 | 12 | 15 |
+
+- A score that can't be worked out, such as a ratio with no salary, shows "No score".
+- Accessible wealth stops at Strong because holding more cash isn't always better. It has three bars instead of four.
+- The grades are general guides from the original spreadsheet, not official limits.
+
+### Differences from the original spreadsheet
+
+- Retirement expenses leave out loan instalments.
+- Liquid assets above 65% of net worth score Fair.
+- New profiles start with a 4% passive income rate instead of 4.5%.
+- One four-level scale replaces the spreadsheet's separate grades and tiers.
+
+The "matches the spreadsheet" tests protect everything else.
+
+## 6. Storage, backup and privacy
+
+- Records are in IndexedDB, database `kiraharta`, through Dexie. `src/data/db.ts` is the only file that touches it.
+- `localStorage` holds only the theme (`theme`) and the last backup date (`last-backup`).
+- The app asks the browser to keep its data, but the browser can refuse.
+- Nothing entered in the app is sent anywhere. The one outside link is payroll.my, which opens in a new tab.
+- Backups are unencrypted JSON files. Restoring replaces everything in one step or changes nothing, and damaged or newer files are refused.
+
+| Version | Current | Last change |
+|---|---|---|
+| Database | 4 | Loan instalments added to monthly expenses |
+| Backup file | 2 | The same. Version 1 files are converted when restored |
+
+## 7. Design rules
+
+- Works from 375px wide, in light and dark mode, by touch, mouse and keyboard.
+- Colours come from the tokens in `src/index.css`. Blue is what you own and orange is what you owe.
+- Grades always show an icon and a word, never colour alone.
+- Longer explanations go in a pop-up (`InfoPopup`), with one short line on the page.
+- Wording is plain, with the standard term available for anyone who wants to look it up.
+- Projections say they are estimates, and which year's prices they use.
+
+## 8. How to make common changes
+
+**Add a field to a record**
+1. Add it to `domain/types.ts`.
+2. Add it to the form schema, defaults and `to…Form` function, then to the screen.
+3. Add it to the schema in `data/backup.ts`, raise `VERSION`, and keep reading older files.
+4. Add a Dexie version in `data/db.ts` if existing records need a value.
+5. Test that a record is unchanged after opening and saving, and after backing up and restoring.
+
+**Add a health score:** add it to `healthMetrics` with its limits as a constant, so scoring, advice and the pop-up share them.
+
+**Update a suggested rate:** run `npm run suggestions`, check the source, then change `value`, `text`, `checked` and `review` together. Saved records keep their own rates.
+
+**Add a screen:** create a folder in `features`, then add it to `screens` and the page in `App.tsx`.
+
+**Add more profiles:** replace the fixed `PROFILE_ID`, choose a profile in `useRecords`, and stop backups from changing every owner to `'me'`.
+
+**Release:** push to `main`. GitHub tests, builds and publishes the site, and stops if a test fails. When a change converts saved data, back up from Profile first.
+
+## 9. Tests
+
+`npm test` runs the calculation, form, backup and suggestion tests. There are no screen tests, so check these by hand after a visual change:
+
+- 375px and 1280px wide, in light and dark mode
+- No profile, no assets, and no loans
+- Adding, editing and deleting an asset and a loan
+- Forms on a real iPhone, where Safari scrolls differently
+
+## 10. Known limits
+
+- **Grades use exact values, but the screen rounds them.** 5.96 months shows as "6 months" and scores Fair.
+- **Cars and property are recognised by name.** "Myvi" isn't, and records saved or restored with other settings keep them until they are edited.
+- **Projections are simple.** Salary, contributions and returns never change, and a full year of contributions is added even late in the year.
+- **EPF contributions use the profile's rates** on the whole salary. The employer rate isn't adjusted when salary passes RM 5,000.
+- **Flat-rate balances include future interest,** so settling early may cost less.
+- **Dates are read when a screen opens,** so a page left open overnight shows the day before.
+- **The nickname is saved but not shown anywhere.**
+
+## 11. Open decisions
+
+- A new visual design. Options were drafted, but none has been chosen.
+- Whether the Retirement screen comes back.
+- A "Focus first" line naming the most useful score to improve.
+- Whether the car loan preset moves to reducing balance. Review this in April 2027.
