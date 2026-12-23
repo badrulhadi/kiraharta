@@ -33,7 +33,7 @@ export function Dashboard({ records, onGo }: { records: Records; onGo: (screen: 
           <>
             <Health metrics={healthMetrics(profile, summary)} />
             {expensesWithoutLoans(profile, loans, today) > 0
-              ? <RetirementGap outlook={projectRetirement(profile, assets, loans, today)} />
+              ? <RetirementGap lead="income" profile={profile} outlook={projectRetirement(profile, assets, loans, today)} />
               : <ExpensesTooLow onGo={onGo} />}
           </>
         ) : (

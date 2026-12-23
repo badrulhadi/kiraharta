@@ -51,7 +51,7 @@ function Planner({ profile, assets, loans, onGo }: { profile: Profile; assets: A
   return (
     <div className="grid items-start gap-4 xl:grid-cols-[1.65fr_1fr] xl:gap-5">
       <div className="min-w-0 xl:sticky xl:top-9 xl:order-2">
-        <RetirementGap outlook={outlook}>
+        <RetirementGap lead="gap" profile={profile} outlook={outlook}>
           {outlook.years > 0 && <p className="mt-2 text-sm text-muted">About {money(todaysMoney)} in today’s money.</p>}
           <p className="mt-2 text-sm font-medium">
             {changed ? `Your saved plan: ${result(saved.gap)}.` : 'This is your saved plan.'}

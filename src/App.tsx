@@ -10,7 +10,7 @@ import { ThemeSwitch } from './ThemeSwitch'
 import { Dashboard } from './features/dashboard/Dashboard'
 
 const screens = [
-  { id: 'Dashboard', icon: LayoutDashboard },
+  { id: 'Overview', icon: LayoutDashboard },
   { id: 'Assets', icon: WalletCards },
   { id: 'Loans', icon: Landmark },
   { id: 'Retirement', icon: Sunrise },
@@ -20,7 +20,7 @@ const screens = [
 type Screen = (typeof screens)[number]['id']
 
 export function App() {
-  const [screen, setScreen] = useState<Screen>('Dashboard')
+  const [screen, setScreen] = useState<Screen>('Overview')
   const records = useRecords()
   const profileDraft: ProfileDraft = useRef(null)
 
@@ -71,7 +71,7 @@ export function App() {
         </InfoPopup>
         {records === null ? (
           <p role="alert">Your browser is blocking storage for this site, so nothing can be loaded or saved. Private browsing is a common cause.</p>
-        ) : records === undefined ? null : screen === 'Dashboard' ? (
+        ) : records === undefined ? null : screen === 'Overview' ? (
           <Dashboard records={records} onGo={go} />
         ) : screen === 'Assets' ? (
           <AssetsScreen assets={records.assets} profile={records.profile} />
