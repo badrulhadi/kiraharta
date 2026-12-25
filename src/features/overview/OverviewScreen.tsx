@@ -8,6 +8,7 @@ import { card, primaryButton } from '../../ui'
 import { GetStarted } from './GetStarted'
 import { Health } from './Health'
 import { Position } from './Position'
+import { EpfCheck } from './EpfCheck'
 import { ExpensesTooLow } from './ExpensesTooLow'
 import { RetirementCard } from './RetirementCard'
 
@@ -42,9 +43,12 @@ export function OverviewScreen({ records, onGo }: { records: Records; onGo: (scr
         {profile ? (
           <>
             <Health metrics={healthMetrics(profile, summary)} />
-            {expensesWithoutLoans(profile, loans, today) > 0
-              ? <RetirementCard lead="income" profile={profile} outlook={projectRetirement(profile, assets, loans, today)} />
-              : <ExpensesTooLow onGo={onGo} />}
+            <div className="grid min-w-0 gap-4 xl:gap-5">
+              <EpfCheck assets={assets} profile={profile} today={today} />
+              {expensesWithoutLoans(profile, loans, today) > 0
+                ? <RetirementCard lead="income" profile={profile} outlook={projectRetirement(profile, assets, loans, today)} />
+                : <ExpensesTooLow onGo={onGo} />}
+            </div>
           </>
         ) : !guide && (
           <section aria-labelledby="setup" className={`${card} xl:col-span-2`}>

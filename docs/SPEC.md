@@ -43,6 +43,7 @@ Use these words so every screen matches:
 | Passive income | Pendapatan pasif | Reducing balance | Baki berkurangan |
 | Gross, net salary | Gaji kasar, gaji bersih | Backup, restore | Sandaran, pulihkan |
 | Weak, Fair, Strong, Excellent | Lemah, Sederhana, Kukuh, Cemerlang | Growth (the screen) | Unjuran |
+| EPF Basic Savings | Simpanan Asas KWSP | EPF savings check | Semakan simpanan KWSP |
 
 ## 3. Screens
 
@@ -59,6 +60,10 @@ Every screen also has:
 
 - **One net worth card** with the total assets and total liabilities behind it. The totals always show, and each opens to list its items, largest first. Their bars share one scale.
 - **Financial health:** six scores in three groups. Each opens to show a question, advice and a "How this is scored" pop-up.
+- **EPF savings check:** Akaun Persaraan compared with EPF's Basic Savings for the user's age. It is separate from the health scores.
+  - It uses only Akaun Persaraan, because EPF's target leaves out the other accounts. It is never estimated from the total.
+  - It shows with an EPF asset and a profile, for ages 18 to 54. At 55 EPF merges the accounts. Without the balance, it offers to add it.
+  - It leads with Below, On or Above target, then the difference, and a bar with a line at the target. The target is mid-bar unless savings are far past it.
 - **Retirement card:** passive income a month is the main figure, followed by expenses, the shortfall or surplus, and projected net worth.
 
 | Situation | What shows |
@@ -80,6 +85,7 @@ Every screen also has:
 - **EPF** (or KWSP) can work out its contribution from salary. No other asset can.
 - **Cars and property**, recognised by name, ask for a market value. Liquid and Count towards retirement are switched off and locked. Names such as "House deposit" or "Property fund" are treated as savings (`isCarOrProperty`).
 - Return and contribution are asked only for investments.
+- The EPF form has an optional Akaun Persaraan balance, for the EPF savings check on Overview. It can't be more than the total.
 
 | Preset | Liquid | Counts towards retirement | Contribution |
 |---|---|---|---|
@@ -142,7 +148,7 @@ Types are in `src/domain/types.ts`.
 
 **Profile:** nickname, birth year, gross and net monthly salary, EPF employee and employer rates, monthly expenses, retirement age, inflation rate, passive income rate.
 
-**Asset:** name, balance, liquid, investment, yearly return, and a monthly contribution that is an amount or `'epf'`.
+**Asset:** name, balance, liquid, investment, yearly return, a monthly contribution that is an amount or `'epf'`, and for EPF an optional Akaun Persaraan balance (`epfRetirement`).
 
 **Loan:** name, method (flat or reducing), original amount, yearly rate, length in whole or half years, start date.
 
@@ -252,7 +258,7 @@ The "matches the spreadsheet" tests protect everything else.
 | Version | Current | Last change |
 |---|---|---|
 | Database | 4 | Loan instalments added to monthly expenses |
-| Backup file | 2 | The same. Version 1 files are converted when restored |
+| Backup file | 3 | Akaun Persaraan balance added. Older files can still be restored, and version 1 gets its instalments added to monthly expenses |
 
 ## 7. Installing
 

@@ -37,7 +37,13 @@ it('refuses damaged data instead of restoring part of it', () => {
 })
 
 it('explains when a backup is too new', () => {
-  expect(change((d) => (d.version = 3))).toMatchObject({ ok: false, reason: expect.stringContaining('newer') })
+  expect(change((d) => (d.version = 4))).toMatchObject({ ok: false, reason: expect.stringContaining('newer') })
+})
+
+it('keeps the Akaun Persaraan balance, and reads version 2 files without one', () => {
+  const withPart = { ...records, assets: [{ ...assets[0]!, epfRetirement: 30000 }, ...assets.slice(1)] }
+  expect(readBackup(writeBackup(withPart, on), on)).toMatchObject({ ok: true, records: withPart })
+  expect(change((d) => (d.version = 2))).toEqual({ ok: true, records, createdAt: on })
 })
 
 it('adds loan instalments to expenses from version 1 backups', () => {

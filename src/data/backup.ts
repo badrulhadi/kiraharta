@@ -5,8 +5,8 @@ import { t } from '../language'
 import { PROFILE_ID, type Records } from './db'
 import { readLocal, saveLocal } from './local'
 
-/** Version 1 left loan instalments out of monthly expenses. */
-const VERSION = 2
+/** Version 1 left loan instalments out of monthly expenses. Version 3 added `epfRetirement`, which older files don't have. */
+const VERSION = 3
 
 const id = z.string().min(1).max(100)
 const name = z.string().min(1).max(60)
@@ -27,6 +27,7 @@ const recordsSchema = z.object({
     .array(z.object({
       id, profileId: owner, name, balance: amount, liquid: z.boolean(), investment: z.boolean(),
       annualReturn: share, monthlyContribution: z.union([amount, z.literal('epf')]),
+      epfRetirement: amount.optional(),
     }))
     .refine(unique),
   loans: z

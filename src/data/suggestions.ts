@@ -135,3 +135,20 @@ export const suggestions = {
     },
   },
 } satisfies Record<string, Suggestion>
+
+/** EPF's Basic Savings: the least it suggests having in Akaun Persaraan at each age. EPF raises it every January until 2030. */
+export const epfBasicSavings = {
+  label: 'EPF Basic Savings by age', year: 2026, checked: '2026-12-25', review: '2027-01-01',
+  lookFor: 'The new table for the year. Replace `year` and all the amounts together',
+  sources: ['https://www.kwsp.gov.my/en/member/savings/i-invest'],
+  firstAge: 18,
+  /** One amount for each age from `firstAge` to 60. */
+  amounts: [
+    900, 1_100, // 18, 19
+    1_500, 1_900, 4_000, 6_200, 8_500, 11_000, 13_700, 16_600, 19_600, 22_900, // 20 to 29
+    26_300, 30_000, 33_900, 38_100, 42_400, 47_000, 51_900, 57_000, 62_400, 68_100, // 30 to 39
+    74_000, 80_200, 86_700, 93_600, 100_000, 108_000, 115_000, 124_000, 132_000, 141_000, // 40 to 49
+    150_000, 160_000, 170_000, 181_000, 192_000, 203_000, 216_000, 228_000, 241_000, 255_000, // 50 to 59
+    270_000, // 60
+  ],
+}

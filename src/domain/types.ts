@@ -25,6 +25,8 @@ export interface Asset {
   annualReturn: number
   /** 'epf' derives the contribution from salary and EPF rates. */
   monthlyContribution: number | 'epf'
+  /** The part of an EPF balance in Akaun Persaraan, which EPF's savings targets are for. Optional. */
+  epfRetirement?: number
 }
 
 export interface Loan {

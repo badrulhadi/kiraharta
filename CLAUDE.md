@@ -61,7 +61,7 @@ Every text the user sees must be in both languages, side by side: `t('English', 
 
 ### Suggested values
 
-`src/data/suggestions.ts` holds every suggested rate and default that new data can make out of date, with its explanation, source, last check and next review date. Never hard-code one elsewhere. When asked to update them, run `npm run suggestions`, check each due value against its source, and show the user the proposed changes before editing. Keep rates cautious: at or a little below the recent average. Changes affect new records only.
+`src/data/suggestions.ts` holds every suggested rate and default that new data can make out of date, with its explanation, source, last check and next review date. It also holds EPF's Basic Savings table (`epfBasicSavings`), which changes every January until 2030. EPF's site blocks automated reading, so ask the user to paste the new table. Never hard-code any of these elsewhere. When asked to update them, run `npm run suggestions`, check each due value against its source, and show the user the proposed changes before editing. Keep rates cautious: at or a little below the recent average. Changes affect new records only.
 
 ### Forms
 
@@ -88,5 +88,5 @@ The `lg` breakpoint switches between bottom tabs and the sidebar. On phones the 
 - No offline support for now, because the user releases often. See the spec's open decisions before adding it.
 - Leave out cash flow tracking and net worth history. The user removed them. The Growth screen's graph shows predicted investment growth only.
 - The Retirement screen (`features/retirement`, `whatIf.ts`) is hidden, not deleted, because it may return. Growth has its tab. Keep it compiling and its tests passing.
-- Overview is for financial health, net worth, assets, liabilities and projected retirement.
+- Overview is for financial health, net worth, assets, liabilities, projected retirement and the EPF savings check.
 - Keep the colour blend subtle: strong only on net worth, faint elsewhere.

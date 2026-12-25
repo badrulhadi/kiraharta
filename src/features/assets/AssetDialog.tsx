@@ -11,7 +11,15 @@ import { FormDialog } from '../../forms/FormDialog'
 import { t } from '../../language'
 import { type AssetForm, assetPresets, assetSchema, emptyForm, isCarOrProperty, isEpf, returnInfo, toForm } from './assetForm'
 
-export function AssetDialog({ asset, profile, onClose }: { asset: Asset | null; profile: Profile | null; onClose: () => void }) {
+interface Props {
+  asset: Asset | null
+  profile: Profile | null
+  /** The field to start on when editing. */
+  start?: 'balance' | 'epfRetirement'
+  onClose: () => void
+}
+
+export function AssetDialog({ asset, profile, start = 'balance', onClose }: Props) {
   const { register, handleSubmit, watch, reset, getValues, setFocus, formState } = useForm<AssetForm, unknown, z.output<typeof assetSchema>>({
     resolver: zodResolver(assetSchema),
     defaultValues: asset ? toForm(asset) : emptyForm,
@@ -23,8 +31,8 @@ export function AssetDialog({ asset, profile, onClose }: { asset: Asset | null; 
 
   useEffect(() => {
     // Updating a balance is the usual reason to open an existing asset.
-    if (asset) setFocus('balance', { shouldSelect: true })
-  }, [asset, setFocus])
+    if (asset) setFocus(start, { shouldSelect: true })
+  }, [asset, start, setFocus])
 
   return (
     <FormDialog
@@ -53,6 +61,9 @@ export function AssetDialog({ asset, profile, onClose }: { asset: Asset | null; 
       <div className="mt-5 space-y-4">
         <Field label={t('Name', 'Nama')} error={errors.name?.message} maxLength={60} {...register('name')} />
         <Field label={locked ? t('Current market value (RM)', 'Nilai pasaran semasa (RM)') : t('Current balance or value (RM)', 'Baki atau nilai semasa (RM)')} error={errors.balance?.message} amount {...register('balance')} />
+        {epf && (
+          <Field label={t('Akaun Persaraan balance (RM)', 'Baki Akaun Persaraan (RM)')} hint={t('Optional, for the EPF savings check. It’s part of your total, shown in the KWSP i-Akaun app.', 'Pilihan, untuk semakan simpanan KWSP. Ia sebahagian daripada jumlah baki anda, dan dipaparkan dalam aplikasi KWSP i-Akaun.')} error={errors.epfRetirement?.message} amount {...register('epfRetirement')} />
+        )}
         {locked ? (
           // Not registered, so the form keeps the real choices in case the name changes.
           <>
