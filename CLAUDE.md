@@ -55,7 +55,7 @@ Every text the user sees must be in both languages, side by side: `t('English', 
 
 - `finance.ts` holds balances and the retirement projection. `health.ts` turns a `Summary` into six metrics on one scale: Weak, Fair, Strong, Excellent. A metric without meaning, such as a ratio with no income, has a `null` value or level instead of a misleading score.
 - `whatIf.ts` treats extra savings as one more investment and calls `projectRetirement`, so the Retirement and Overview screens can't disagree. What-if changes are never saved.
-- `growth.ts` gives the Growth screen's yearly values. They end on the same investment values as `projectRetirement`.
+- `growth.ts` gives the Growth screen's yearly values. They end on the same investment values as `projectRetirement`. `projectChange` gives them for Try a change, whose changes are never saved.
 - `data/sample.ts` holds the spreadsheet's first profile, for tests only. The "matches the spreadsheet" tests protect parity with it.
 - Three differences from the spreadsheet are deliberate: retirement expenses leave out loan instalments, liquid assets above 65% of net worth score Fair, and new profiles start with a 4% passive income rate, not 4.5%. `sample.ts` keeps 4.5% for the parity tests.
 

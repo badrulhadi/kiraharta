@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest'
 import { assets, loans, profile } from '../data/sample'
 import { projectRetirement } from './finance'
-import { axisTicks, projectGrowth } from './growth'
+import { projectScenario, savedPlan } from './whatIf'
+import { axisTicks, projectChange, projectGrowth } from './growth'
 
 const on = new Date(2026, 11, 22)
 const total = (values: { value: number }[]) => values.reduce((sum, v) => sum + v.value, 0)
@@ -29,6 +30,41 @@ it('looks ten years ahead without contributions once retired', () => {
   expect(retired).toBe(true)
   expect(points).toHaveLength(11)
   expect(points.at(-1)!.total).toBe(1000)
+})
+
+const plan = { retirementAge: profile.retirementAge, extraMonthly: 0, raise: 0 }
+const fund = { ...assets[0]!, investment: true, balance: 1000, monthlyContribution: 100, annualReturn: 0.1 }
+const ending = (change: object, list = assets) => projectChange({ ...plan, ...change }, profile, list, on).points.at(-1)!
+
+it('matches the plan when nothing is changed', () => {
+  expect(projectChange(plan, profile, assets, on)).toEqual(projectGrowth(profile, assets, on))
+})
+
+it('raises contributions every year, after the first', () => {
+  for (const [annualReturn, raise] of [[0.1, 0.05], [0.05, 0.05], [0, 0.05], [0.02, 0.1]] as const) {
+    const { points } = projectChange({ ...plan, raise }, profile, [{ ...fund, annualReturn }], on)
+    let saved = 1000
+    let total = 1000
+    let yearly = 1200
+    for (const point of points) {
+      expect(point.saved).toBeCloseTo(saved, 4)
+      expect(point.total).toBeCloseTo(total, 4)
+      saved += yearly
+      total = total * (1 + annualReturn) + yearly
+      yearly *= 1 + raise
+    }
+  }
+})
+
+it('adds extra savings at the average return, as the what-if screen does', () => {
+  const change = { extraMonthly: 300, retirementAge: 60 }
+  const scenario = { ...savedPlan(profile, assets, loans, on), ...change }
+  expect(ending(change).total).toBeCloseTo(total(projectScenario(scenario, profile, assets, loans, on).investments), 6)
+  expect(ending({ extraMonthly: 100, raise: 0.03 }, [fund]).total).toBeCloseTo(ending({ raise: 0.03 }, [{ ...fund, monthlyContribution: 200 }]).total, 4)
+})
+
+it('ends at the retirement age being tried', () => {
+  expect([50, 60].map((retirementAge) => ending({ retirementAge }).age)).toEqual([50, 60])
 })
 
 it('uses round axis values that cover the highest point', () => {

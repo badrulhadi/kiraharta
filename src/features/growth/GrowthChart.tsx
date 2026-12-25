@@ -5,26 +5,30 @@ import { t } from '../../language'
 
 interface Props {
   points: GrowthPoint[]
+  /** The saved plan, drawn for comparison while trying a change. It can end earlier or later. */
+  plan?: GrowthPoint[]
   /** Index of the point being read. */
   selected: number
   onSelect: (index: number) => void
 }
 
 /** Shapes are drawn in percent and stretched, so labels stay as normal text at any width. */
-export function GrowthChart({ points, selected, onSelect }: Props) {
+export function GrowthChart({ points, plan = [], selected, onSelect }: Props) {
   const last = points.length - 1
-  const ticks = axisTicks(Math.max(...points.map((p) => p.total)))
+  const longest = plan.length > points.length ? plan : points
+  const end = longest.length - 1
+  const ticks = axisTicks(Math.max(...[...points, ...plan].map((p) => p.total)))
   const top = ticks.at(-1)!
-  const x = (i: number) => (i / last) * 100
+  const x = (i: number) => (i / end) * 100
   const y = (value: number) => 100 - (value / top) * 100
-  const line = (value: (p: GrowthPoint) => number) => points.map((p, i) => `${i ? 'L' : 'M'}${x(i)} ${y(value(p))}`).join('')
-  const step = Math.ceil(last / 4)
-  const years = points.map((_, i) => i).filter((i) => i === last || (i % step === 0 && last - i > step / 2))
+  const line = (value: (p: GrowthPoint) => number, of = points) => of.map((p, i) => `${i ? 'L' : 'M'}${x(i)} ${y(value(p))}`).join('')
+  const step = Math.ceil(end / 4)
+  const years = longest.map((_, i) => i).filter((i) => i === end || (i % step === 0 && end - i > step / 2))
   const point = points[selected]!
 
   const pick = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect()
-    onSelect(Math.min(last, Math.max(0, Math.round(((event.clientX - box.left) / box.width) * last))))
+    onSelect(Math.min(last, Math.max(0, Math.round(((event.clientX - box.left) / box.width) * end))))
   }
   const move = (event: KeyboardEvent) => {
     const next = {
@@ -57,15 +61,16 @@ export function GrowthChart({ points, selected, onSelect }: Props) {
           </div>
         ))}
         <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" fill="none" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
-          <path d={`${line((p) => p.total)}L100 100L0 100Z`} className="fill-own" fillOpacity={0.1} />
+          <path d={`${line((p) => p.total)}L${x(last)} 100L0 100Z`} className="fill-own" fillOpacity={0.1} />
           <path d={line((p) => p.saved)} className="stroke-muted" vectorEffect="non-scaling-stroke" />
+          {plan.length > 0 && <path d={line((p) => p.total, plan)} className="stroke-ink" strokeDasharray="2 5" vectorEffect="non-scaling-stroke" />}
           <path d={line((p) => p.total)} className="stroke-own" vectorEffect="non-scaling-stroke" />
         </svg>
         <div aria-hidden className="absolute inset-y-0 border-l border-axis" style={{ left: `${x(selected)}%` }} />
         <Dot left={x(selected)} top={y(point.saved)} className="bg-muted" />
         <Dot left={x(selected)} top={y(point.total)} className="bg-own" />
         {years.map((i) => (
-          <span key={i} className="absolute top-full -translate-x-1/2 pt-2 text-xs text-muted tabular-nums" style={{ left: `${x(i)}%` }}>{points[i]!.year}</span>
+          <span key={i} className="absolute top-full -translate-x-1/2 pt-2 text-xs text-muted tabular-nums" style={{ left: `${x(i)}%` }}>{longest[i]!.year}</span>
         ))}
       </div>
     </div>

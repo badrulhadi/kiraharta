@@ -7,7 +7,7 @@ import { groupDigits, groupedCaret } from './parse'
 type InputProps = InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; error?: string; ref?: Ref<HTMLInputElement> }
 
 /** Adds commas while typing, keeping the cursor beside the same digit. */
-function groupInput({ target, nativeEvent }: ChangeEvent<HTMLInputElement>) {
+export function groupInput({ target, nativeEvent }: ChangeEvent<HTMLInputElement>) {
   const { value, selectionStart } = target
   const grouped = groupDigits(value)
   if (grouped === value) return

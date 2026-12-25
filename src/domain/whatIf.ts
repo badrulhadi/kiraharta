@@ -10,34 +10,43 @@ export interface Scenario {
   monthlyExpenses: number
 }
 
-const EXTRA_ID = 'extra-savings'
+/** Extra savings are treated as one more investment, with this ID. */
+export const EXTRA_ID = 'extra-savings'
 const LATEST_AGE = 75
 const DEFAULT_RETURN = 0.04
-/** Suggested amounts are rounded to this many ringgit. */
-export const STEP = 10
 
-/** The saved plan. Extra savings are assumed to earn what current investments earn on average. */
-export function savedPlan(profile: Profile, assets: Asset[], loans: Loan[], on: Date): Scenario {
+/** What current investments earn on average, weighted by balance. Extra savings are assumed to earn the same. */
+export function averageReturn(assets: Asset[]): number {
   const investments = assets.filter((a) => a.investment)
   const total = investments.reduce((sum, a) => sum + a.balance, 0)
   const average = total > 0 ? investments.reduce((sum, a) => sum + a.balance * a.annualReturn, 0) / total : DEFAULT_RETURN
+  return Math.round(average * 1000) / 1000
+}
+
+/** One more investment that starts empty. */
+export const extraSavings = (profile: Profile, monthly: number, annualReturn: number): Asset => ({
+  id: EXTRA_ID, profileId: profile.id, name: 'Extra savings', balance: 0, liquid: false,
+  investment: true, annualReturn, monthlyContribution: monthly,
+})
+
+/** Suggested amounts are rounded to this many ringgit. */
+export const STEP = 10
+
+/** The saved plan. */
+export function savedPlan(profile: Profile, assets: Asset[], loans: Loan[], on: Date): Scenario {
   return {
     retirementAge: Math.max(ageOn(profile, on), profile.retirementAge),
     extraMonthly: 0,
-    extraReturn: Math.round(average * 1000) / 1000,
+    extraReturn: averageReturn(assets),
     monthlyExpenses: expensesWithoutLoans(profile, loans, on),
   }
 }
 
-export const latestAge = (plan: Scenario) => Math.max(LATEST_AGE, plan.retirementAge)
+export const latestAge = (plan: Pick<Scenario, 'retirementAge'>) => Math.max(LATEST_AGE, plan.retirementAge)
 
 export function projectScenario(scenario: Scenario, profile: Profile, assets: Asset[], loans: Loan[], on: Date): Retirement {
   const { retirementAge, monthlyExpenses, extraMonthly, extraReturn } = scenario
-  const extra: Asset = {
-    id: EXTRA_ID, profileId: profile.id, name: 'Extra savings', balance: 0, liquid: false,
-    investment: true, annualReturn: extraReturn, monthlyContribution: extraMonthly,
-  }
-  return projectRetirement({ ...profile, retirementAge }, extraMonthly > 0 ? [...assets, extra] : assets, loans, on, monthlyExpenses)
+  return projectRetirement({ ...profile, retirementAge }, extraMonthly > 0 ? [...assets, extraSavings(profile, extraMonthly, extraReturn)] : assets, loans, on, monthlyExpenses)
 }
 
 interface Solutions {
