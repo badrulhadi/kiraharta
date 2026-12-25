@@ -43,23 +43,25 @@ function raisedValue(balance: number, yearly: number, annualReturn: number, rais
   return futureValue(balance, 0, annualReturn, years) + yearly * perRinggit
 }
 
-export function projectChange({ retirementAge, extraMonthly, raise }: GrowthChange, profile: Profile, assets: Asset[], on: Date): Growth {
+export function projectChange({ retirementAge, extraMonthly, raise }: GrowthChange, profile: Profile, assets: Asset[], on: Date, hidden?: ReadonlySet<string>): Growth {
   const all = extraMonthly > 0 ? [...assets, extraSavings(profile, extraMonthly, averageReturn(assets))] : assets
-  return projectGrowth({ ...profile, retirementAge }, all, on, raise)
+  return projectGrowth({ ...profile, retirementAge }, all, on, hidden, raise)
 }
 
 /**
  * Yearly value of everything counted towards retirement, until retirement age.
  * Ends on the same investment values as `projectRetirement`. Contributions stop at retirement.
+ * IDs in `hidden` are left out of the points, but stay in `investments`.
  */
-export function projectGrowth(profile: Profile, assets: Asset[], on: Date, raise = 0): Growth {
+export function projectGrowth(profile: Profile, assets: Asset[], on: Date, hidden: ReadonlySet<string> = new Set(), raise = 0): Growth {
   const age = ageOn(profile, on)
   const retired = age >= profile.retirementAge
   const years = retired ? RETIRED_YEARS : profile.retirementAge - age
   const growing = assets
     .filter((a) => a.investment)
     .map((a) => ({ ...a, monthly: retired ? 0 : monthlyContribution(a, profile) }))
-  const add = (value: (a: (typeof growing)[number]) => number) => growing.reduce((total, a) => total + value(a), 0)
+  const shown = growing.filter((a) => !hidden.has(a.id))
+  const add = (value: (a: (typeof growing)[number]) => number) => shown.reduce((total, a) => total + value(a), 0)
 
   return {
     retired,

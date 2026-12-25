@@ -117,6 +117,7 @@ Suggested returns and loan rates for all presets come from `suggestions.ts`. A p
 - Moving along the graph with a finger, mouse or arrow keys changes the figures above it.
 - A table lists every year, and a card lists each investment's result.
 - At or past retirement age, it shows the next 10 years without contributions.
+- With more than one investment, a tick box beside each one in the card chooses what the graph and figures include. All start ticked, and the choice is never saved. Unticked ones stay in the list with their results.
 - **Try a change** (`TryChange.tsx`) has three number boxes with − and + buttons (`Stepper.tsx`): extra savings up to RM 100,000 a month, a yearly raise in contributions up to 10%, and the retirement age up to 75. Valid numbers apply while typing. On leaving the box, a number past a limit moves to the limit and an empty box goes back to the plan. The graph, figures and investment list follow it, and a dotted line keeps the current plan.
   - Nothing is saved. Reset or leaving the screen returns to the current plan.
   - One info button by the title explains the three boxes.
@@ -211,7 +212,7 @@ Instalments are left out of retirement expenses because loans still owed by then
 
 Uses the same future value for each year. The last point equals the investments in `projectRetirement`, before loans. A test checks this.
 
-For Try a change, extra savings are one more investment that starts empty and earns the average return of current investments, weighted by balance. A yearly raise applies to every contribution, including EPF and extra savings, starting after the first year.
+For Try a change, extra savings are one more investment that starts empty and earns the average return of current investments, weighted by balance, including any unticked on the screen. A yearly raise applies to every contribution, including EPF and extra savings, starting after the first year.
 
 ### Financial health (`health.ts`)
 

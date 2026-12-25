@@ -27,19 +27,30 @@ export function GrowthScreen({ records, onGo }: { records: Records; onGo: Go }) 
       <Empty title={t('No investments yet', 'Belum ada pelaburan')} text={t('Add EPF, ASB or anything else you count towards retirement to see how it could grow.', 'Tambah KWSP, ASB atau apa-apa yang anda kira untuk persaraan untuk melihat pertumbuhannya.')} button={t('Go to Assets', 'Pergi ke Aset')} onClick={() => onGo('Assets')} />
     )
   }
-  return <Plan plan={growth} profile={profile} assets={assets} today={today} />
+  return <Plan profile={profile} assets={assets} today={today} />
 }
 
-function Plan({ plan, profile, assets, today }: { plan: Growth; profile: Profile; assets: Asset[]; today: Date }) {
+function Plan({ profile, assets, today }: { profile: Profile; assets: Asset[]; today: Date }) {
   const saved: GrowthChange = { retirementAge: profile.retirementAge, extraMonthly: 0, raise: 0 }
   const [changes, setChanges] = useState<Partial<GrowthChange>>({})
+  /** Investments left off the graph. Like the changes, this is never saved. */
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set())
+  const plan = projectGrowth(profile, assets, today, hidden)
   /** The year being read, or null for the last one. */
   const [picked, setPicked] = useState<number | null>(null)
   const change = { ...saved, ...changes }
   const changed = (Object.keys(saved) as (keyof GrowthChange)[]).some((key) => change[key] !== saved[key])
-  const growth = changed ? projectChange(change, profile, assets, today) : plan
+  const growth = changed ? projectChange(change, profile, assets, today, hidden) : plan
+
+  const toggle = (id: string) => {
+    const next = new Set(hidden)
+    if (!next.delete(id)) next.add(id)
+    setHidden(next)
+  }
 
   const attempt = (next: Partial<GrowthChange>) => {
+    // A new amount of extra savings always shows, even if the last one was unticked.
+    if (next.extraMonthly !== changes.extraMonthly && hidden.has(EXTRA_ID)) toggle(EXTRA_ID)
     setChanges(next)
     // The last year can move, and it's the one to compare.
     setPicked(null)
@@ -47,11 +58,11 @@ function Plan({ plan, profile, assets, today }: { plan: Growth; profile: Profile
 
   return (
     <div className="grid items-start gap-4 xl:grid-cols-[1.65fr_1fr] xl:gap-5">
-      <Prediction growth={growth} plan={changed ? plan : undefined} change={change} profile={profile} picked={picked} onPick={setPicked} />
+      <Prediction growth={growth} plan={changed ? plan : undefined} change={change} profile={profile} hidden={hidden} picked={picked} onPick={setPicked} />
       <div className="grid min-w-0 gap-4 xl:gap-5">
         {/* Contributions stop at retirement, so there is nothing to try after it. */}
         {!plan.retired && <TryChange plan={plan} growth={growth} change={change} changed={changed} onChange={(next) => attempt({ ...changes, ...next })} onReset={() => attempt({})} />}
-        <Investments growth={growth} raise={change.raise} />
+        <Investments growth={growth} raise={change.raise} hidden={hidden} onToggle={toggle} />
       </div>
     </div>
   )
@@ -73,12 +84,14 @@ interface PredictionProps {
   plan?: Growth
   change: GrowthChange
   profile: Profile
+  hidden: ReadonlySet<string>
   picked: number | null
   onPick: (index: number) => void
 }
 
-function Prediction({ growth, plan, change, profile, picked, onPick }: PredictionProps) {
-  const { points, retired } = growth
+function Prediction({ growth, plan, change, profile, hidden, picked, onPick }: PredictionProps) {
+  const { points, retired, investments } = growth
+  const showing = investments.filter((i) => !hidden.has(i.id)).length
   const last = points.length - 1
   const selected = Math.min(picked ?? last, last)
   const planEnd = plan?.points.at(-1)
@@ -89,6 +102,11 @@ function Prediction({ growth, plan, change, profile, picked, onPick }: Predictio
   return (
     <section aria-labelledby="prediction" className={`${card} min-w-0`}>
       <h2 id="prediction" className="text-lg font-bold tracking-tight">{t('Predicted investment growth', 'Unjuran pertumbuhan pelaburan')}</h2>
+      {showing < investments.length && (
+        <p className="mt-1 text-sm font-medium text-accent-ink">
+          {t(`Showing ${showing} of ${investments.length} investments`, `Menunjukkan ${showing} daripada ${investments.length} pelaburan`)}
+        </p>
+      )}
       <p className="mt-4 text-3xl font-bold tracking-tight">{money(total)}</p>
       <p className="text-muted">{selected === 0 ? t('today', 'hari ini') : t(`in ${year}, at age ${age}`, `pada tahun ${year}, umur ${age}`)}</p>
       <p className="mt-1 text-sm text-muted">
@@ -100,7 +118,9 @@ function Prediction({ growth, plan, change, profile, picked, onPick }: Predictio
         <Part line="bg-muted" label={retired ? t('Today’s savings', 'Simpanan hari ini') : t('Today’s savings plus contributions', 'Simpanan hari ini dan caruman')} value={saved} />
         <Part label={t('Added by returns', 'Hasil pulangan')} value={total - saved} />
       </dl>
-      <GrowthChart points={points} plan={plan?.points} selected={selected} onSelect={onPick} />
+      {showing === 0
+        ? <p className="rounded-lg bg-accent-soft px-4 py-3 text-accent-ink">{t('Tick at least one investment to see the graph.', 'Tandakan sekurang-kurangnya satu pelaburan untuk melihat graf.')}</p>
+        : <GrowthChart points={points} plan={plan?.points} selected={selected} onSelect={onPick} />}
       <p className="mt-2 text-sm text-muted">{t('Move along the graph to see each year. This is an estimate, and real returns go up and down.', 'Gerakkan jari atau tetikus pada graf untuk melihat setiap tahun. Ini anggaran, dan pulangan sebenar turun naik.')}</p>
       <InfoPopup
         title={t('How this is worked out', 'Cara ini dikira')}
@@ -150,7 +170,7 @@ function Part({ line, label, value }: { line?: string; label: string; value: num
 
 function Method({ growth, change, profile }: { growth: Growth; change: GrowthChange; profile: Profile }) {
   const parts: [string, string][] = [
-    [t('What’s included', 'Apa yang termasuk'), t('Assets you count towards retirement. Loans aren’t taken off here.', 'Aset yang anda kira untuk persaraan. Pinjaman tidak ditolak di sini.')],
+    [t('What’s included', 'Apa yang termasuk'), t('Assets you count towards retirement. Untick one in the list of investments to leave it out. Loans aren’t taken off here.', 'Aset yang anda kira untuk persaraan. Nyahtanda dalam senarai pelaburan untuk mengecualikannya. Pinjaman tidak ditolak di sini.')],
     [t('Contributions', 'Caruman'), growth.retired
       ? t('None, because you’ve reached your retirement age.', 'Tiada, kerana anda sudah mencapai umur persaraan.')
       : change.raise > 0
@@ -162,26 +182,37 @@ function Method({ growth, change, profile }: { growth: Growth; change: GrowthCha
   return <Explanation parts={parts} />
 }
 
-function Investments({ growth, raise }: { growth: Growth; raise: number }) {
+function Investments({ growth, raise, hidden, onToggle }: { growth: Growth; raise: number; hidden: ReadonlySet<string>; onToggle: (id: string) => void }) {
   const end = growth.points.at(-1)!
+  // With a single investment there is nothing to choose, unless it is already unticked.
+  const choosable = growth.investments.length > 1 || hidden.size > 0
   return (
     <section aria-labelledby="by-investment" className={`${card} min-w-0`}>
       <h2 id="by-investment" className="text-lg font-bold tracking-tight">{t(`Each investment by ${end.year}`, `Setiap pelaburan menjelang ${end.year}`)}</h2>
+      {choosable && <p className="mt-1 text-sm text-muted">{t('Tick the ones to include in the graph.', 'Tandakan pelaburan untuk dimasukkan dalam graf.')}</p>}
       <ul className="mt-3 tabular-nums">
-        {growth.investments.toSorted((a, b) => b.later - a.later).map((i) => (
-          <li key={i.id} className="border-t border-line py-3 first:border-t-0">
-            <div className="flex justify-between gap-3 font-semibold">
-              <span className="min-w-0 break-words">{i.id === EXTRA_ID ? t('Extra savings', 'Simpanan tambahan') : i.name}</span>
-              <span className="whitespace-nowrap">{money(i.later)}</span>
-            </div>
-            <p className="text-sm text-muted">{i.id === EXTRA_ID
-              ? t(`Earning ${rate(i.annualReturn)} a year`, `Pulangan ${rate(i.annualReturn)} setahun`)
-              : t(`${money(i.now)} now, earning ${rate(i.annualReturn)} a year`, `${money(i.now)} sekarang, pulangan ${rate(i.annualReturn)} setahun`)}</p>
-            {i.monthly > 0 && <p className="text-sm text-muted">{raise > 0
-              ? t(`Adding ${money(i.monthly)} a month, rising ${rate(raise)} a year`, `Tambah ${money(i.monthly)} sebulan, naik ${rate(raise)} setahun`)
-              : t(`Adding ${money(i.monthly)} a month`, `Tambah ${money(i.monthly)} sebulan`)}</p>}
-          </li>
-        ))}
+        {growth.investments.toSorted((a, b) => b.later - a.later).map((i) => {
+          const name = i.id === EXTRA_ID ? t('Extra savings', 'Simpanan tambahan') : i.name
+          return (
+            <li key={i.id} className="border-t border-line first:border-t-0">
+              <label className={`flex gap-3 py-3 ${choosable ? 'cursor-pointer' : ''}`}>
+                {choosable && <input type="checkbox" aria-label={name} checked={!hidden.has(i.id)} onChange={() => onToggle(i.id)} className="mt-0.5 size-5 shrink-0 cursor-pointer accent-action" />}
+                <span className="min-w-0 flex-1">
+                  <span className={`flex justify-between gap-3 font-semibold ${hidden.has(i.id) ? 'text-muted' : ''}`}>
+                    <span className="min-w-0 break-words">{name}</span>
+                    <span className="whitespace-nowrap">{money(i.later)}</span>
+                  </span>
+                  <span className="block text-sm text-muted">{i.id === EXTRA_ID
+                    ? t(`Earning ${rate(i.annualReturn)} a year`, `Pulangan ${rate(i.annualReturn)} setahun`)
+                    : t(`${money(i.now)} now, earning ${rate(i.annualReturn)} a year`, `${money(i.now)} sekarang, pulangan ${rate(i.annualReturn)} setahun`)}</span>
+                  {i.monthly > 0 && <span className="block text-sm text-muted">{raise > 0
+                    ? t(`Adding ${money(i.monthly)} a month, rising ${rate(raise)} a year`, `Tambah ${money(i.monthly)} sebulan, naik ${rate(raise)} setahun`)
+                    : t(`Adding ${money(i.monthly)} a month`, `Tambah ${money(i.monthly)} sebulan`)}</span>}
+                </span>
+              </label>
+            </li>
+          )
+        })}
       </ul>
     </section>
   )

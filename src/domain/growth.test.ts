@@ -63,6 +63,19 @@ it('adds extra savings at the average return, as the what-if screen does', () =>
   expect(ending({ extraMonthly: 100, raise: 0.03 }, [fund]).total).toBeCloseTo(ending({ raise: 0.03 }, [{ ...fund, monthlyContribution: 200 }]).total, 4)
 })
 
+it('leaves hidden investments out of the graph but still lists them', () => {
+  const other = { ...fund, id: 'other', balance: 5000, annualReturn: 0.02 }
+  const hidden = new Set(['other'])
+  const only = projectGrowth(profile, [fund], on)
+  const both = projectGrowth(profile, [fund, other], on, hidden)
+  expect(both.points).toEqual(only.points)
+  expect(both.investments).toHaveLength(2)
+  expect(projectGrowth(profile, [fund], on, new Set([fund.id])).points.every((p) => p.total === 0 && p.saved === 0)).toBe(true)
+  // Extra savings keep the average return of every investment, hidden or not.
+  const extra = (hide?: Set<string>) => projectChange({ ...plan, extraMonthly: 100 }, profile, [fund, other], on, hide).investments.at(-1)
+  expect(extra(hidden)).toEqual(extra())
+})
+
 it('ends at the retirement age being tried', () => {
   expect([50, 60].map((retirementAge) => ending({ retirementAge }).age)).toEqual([50, 60])
 })
