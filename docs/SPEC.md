@@ -284,6 +284,7 @@ On Android, the app shares its data with the browser that installed it. On iPhon
 | `icon-192.png`, `icon-512.png` | 192 and 512 | Rounded, clear corners | Installing |
 | `icon-maskable-512.png` | 512 | Full square, no transparency | Android, which crops it. Keep the logo within the middle 80% |
 | `apple-touch-icon.png` | 180 | Full square, no transparency | iPhone, which rounds the corners itself |
+| `link-preview.jpg` | 1200 x 630 | Logo, name and a line in each language, centred | The preview when the link is shared, set in `index.html` with full addresses. Apps may crop it and keep an old copy |
 
 ## 8. Design rules
 
@@ -335,7 +336,7 @@ On Android, the app shares its data with the browser that installed it. On iPhon
 - **Flat-rate balances include future interest,** so settling early may cost less.
 - **Dates are read when a screen opens,** so a page left open overnight shows the day before.
 - **Names already saved aren't translated.** A preset saved as "Car" stays "Car" in Malay.
-- **The installed app's description and the page description for search engines are in English only.**
+- **The installed app's description, the page description for search engines and the link preview's text are in English only.** The preview's picture has both languages.
 
 ## 12. Open decisions
 
